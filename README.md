@@ -95,6 +95,7 @@ scripts/build_html.py   template + libraries + data -> dist/index.html
 scripts/build_downloads.py  data -> dist/downloads/ (CSV and JSON)
 scripts/check_data.py   Consistency checks on the dataset, run in CI
 scripts/check_page.py   Checks on the built site, run in CI
+scripts/release_notes.py    Notes for a tagged data release (run by the release workflow)
 scripts/make_og_image.mjs   Redraws site/og.png from the data (needs `npm install`, run by hand)
 scripts/jsonfmt.py      The one-record-per-line JSON layout
 docs/                   Data notes, maintenance runbook, roadmap

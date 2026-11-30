@@ -42,7 +42,9 @@ nothing needs doing; the site is static and has no server, database or accounts 
 11. Open a pull request titled `Data: EIA-861 <year>`, add a `CHANGELOG.md` entry with headline
     counts, merge, and confirm the deploy.
 12. Tag the release: `git tag data-<year>` and `git push origin data-<year>`. The release workflow
-    publishes a GitHub release with the CSV and JSON files and the changelog entry as notes.
+    publishes a GitHub release with the CSV and JSON files. Its notes (data year, NERC date,
+    counts, file checksums, then the top changelog entry) come from `scripts/release_notes.py`;
+    preview them with `python scripts/release_notes.py data-<year>`.
 
 ## Changing the build code
 
