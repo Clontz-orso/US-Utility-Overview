@@ -2,6 +2,15 @@
 
 Data releases and notable changes to the published map.
 
+## 2026-11-30: downloads, corrections and sharing
+
+- Download the data as CSV (utilities, utility–county pairs, balancing authorities) or JSON from
+  "About the data". Tagged data releases publish the same files as a GitHub release.
+- Every page has a "Report a correction" link that opens a prefilled GitHub issue.
+- Link previews when shared (title, description, map image), a favicon, and a citation file.
+- Fixes: the page no longer scrolls past the window on desktop; on phones the map fills its space,
+  map labels are readable, and choosing a utility scrolls back up to it.
+
 ## 2026-11-30: reproducible data pipeline
 
 - `scripts/build_data.py` now rebuilds the published dataset exactly from the EIA-861 2025 ZIP and

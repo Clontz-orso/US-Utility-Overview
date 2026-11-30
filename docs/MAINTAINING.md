@@ -33,10 +33,16 @@ nothing needs doing; the site is static and has no server, database or accounts 
 6. `python scripts/check_data.py`, `python scripts/build_html.py`, and read `git diff --stat data/`.
 7. Remove any `joined_*` overrides in `data/ba_rc.json` that EIA's new year now reflects, and
    rebuild.
-8. Spot-check the page: a large IOU, a small municipal, an Alaska system, a 2026 SPP joiner, and a
+8. Redraw the social preview image: `npm install` (once, for the dev dependency), then
+   `node scripts/make_og_image.mjs`. Commit `site/og.png`.
+9. Spot-check the page: a large IOU, a small municipal, an Alaska system, a 2026 SPP joiner, and a
    county on an RTO border.
-9. Open a pull request titled `Data: EIA-861 <year>`, add a `CHANGELOG.md` entry with headline
-   counts, merge, and confirm the deploy.
+10. In `CITATION.cff`, set `version` to `data-<year>`, `date-released` to today, and the EIA year and
+    NERC date in `references`.
+11. Open a pull request titled `Data: EIA-861 <year>`, add a `CHANGELOG.md` entry with headline
+    counts, merge, and confirm the deploy.
+12. Tag the release: `git tag data-<year>` and `git push origin data-<year>`. The release workflow
+    publishes a GitHub release with the CSV and JSON files and the changelog entry as notes.
 
 ## Changing the build code
 
@@ -61,5 +67,6 @@ request what moved and why, with a few examples.
 
 ## Releasing
 
-Every merge to `main` deploys. Tag data releases (`data-2025`, `data-2026`, ...) so earlier
-versions of the page can be rebuilt and cited.
+Every merge to `main` deploys. Data releases are tagged `data-<EIA year>` (step 12 above), so
+earlier versions of the page and data can be rebuilt and cited. Corrections within a data year
+can be tagged `data-<year>.1`, `data-<year>.2`, ...

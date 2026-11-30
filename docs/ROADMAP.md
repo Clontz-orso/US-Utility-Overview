@@ -42,15 +42,21 @@ script. Move them only if they start needing regular edits.
 ## Phase 2: Public launch polish
 
 - [x] Turn on GitHub Pages (Settings → Pages → Source: GitHub Actions); live since 2026-11-30
-- [ ] Open Graph / social preview image and description
-- [ ] "Report a correction" link on each utility page that opens the issue form with the
-      utility's name, EIA ID and page link filled in (the page already has `#` deep links)
-- [ ] Downloadable data: CSV of utilities (ID, name, state, ownership, operator, BA, RC,
-      customers) and the JSON, attached to each data release
-- [ ] `CITATION.cff` so researchers and journalists can cite a specific data release
-- [ ] Accessibility and mobile pass (keyboard path through operator → utility → county,
-      screen-reader labels, small-screen layout)
-- [ ] Optional: custom domain
+- [x] Open Graph / Twitter card tags, canonical URL, a 1200×630 preview image drawn from the data
+      (`scripts/make_og_image.mjs`) and an inline favicon
+- [x] "Report a correction" link on every utility, operator and county page, opening the issue
+      form with the page's name, ID and deep link filled in
+- [x] Downloads published with the site: utilities, utility–county pairs and balancing authorities
+      as CSV, plus the JSON; linked from "About the data"; `data-*` tags publish a GitHub release
+      with them attached
+- [x] `CITATION.cff` (validated against CFF 1.2.0) and a "Cite as" line in "About the data"
+- [x] Accessibility and mobile pass: no unnamed controls or unlabelled inputs, ordered headings,
+      skip link and keyboard order checked; fixed the page scrolling past the window on desktop,
+      a half-empty map on phones, map labels too small to read (a CSS rule overrode their size, so
+      they also grew when zooming), and phones staying scrolled down after picking a utility
+- [x] `scripts/check_page.py` in CI: the page loads nothing from other sites and every file it
+      links to on its own site was built
+- [ ] Optional: custom domain (owner's call)
 
 ## Phase 3: Sustain
 

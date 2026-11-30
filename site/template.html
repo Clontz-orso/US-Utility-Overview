@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>U.S. Grid Operator and Utility Map</title>
 <meta name="description" content="Click from each U.S. grid operator (ISO/RTO) down to the individual electric utilities in its footprint. Built from EIA-861 and the NERC Compliance Registry.">
+<link rel="canonical" href="https://clontz-orso.github.io/US-Utility-Overview/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="U.S. Grid Operator &amp; Utility Map">
+<meta property="og:title" content="Who runs the grid? U.S. Grid Operator &amp; Utility Map">
+<meta property="og:description" content="An interactive map from each U.S. grid operator (ISO/RTOs and balancing authorities) down to the electric utilities and counties in its footprint. Free, built from public EIA and NERC data.">
+<meta property="og:url" content="https://clontz-orso.github.io/US-Utility-Overview/">
+<meta property="og:image" content="https://clontz-orso.github.io/US-Utility-Overview/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of U.S. counties colored by grid operator: MISO, SPP, PJM, ERCOT, CAISO, NYISO, ISO-NE, and areas outside RTOs in grey.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{
   color-scheme: light;
@@ -16,18 +29,19 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font:15px/1.45 var(--font);color:var(--ink);background:var(--plane)}
+body{font:15px/1.45 var(--font);color:var(--ink);background:var(--plane);display:flex;flex-direction:column}
 a{color:var(--accent)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:10}
 .skip:focus{left:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 header.site{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
 header.site h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}
 header.site p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
 .hbtn{border:1px solid var(--line2);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13.5px;white-space:nowrap}
 .hbtn:hover{background:var(--plane)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100% - 66px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;flex:1 1 auto;min-height:0}
 #mapwrap{position:relative;min-height:0;background:var(--surface)}
 #map{width:100%;height:100%;display:block;cursor:grab}
 #map:active{cursor:grabbing}
@@ -88,7 +102,7 @@ dl.facts dd{margin:0}
 .legrow{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink2)}
 .legrow i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
 .more{border:0;background:none;color:var(--accent);cursor:pointer;padding:4px 0;text-decoration:underline}
-footer.src{font-size:12px;color:var(--ink2);border-top:1px solid var(--line);margin-top:22px;padding-top:12px}
+footer.src{position:relative;font-size:12px;color:var(--ink2);border-top:1px solid var(--line);margin-top:22px;padding-top:12px}
 dialog{max-width:680px;border:1px solid var(--line2);border-radius:14px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(20,24,30,.45)}
 dialog .dbody{padding:22px 26px;max-height:78vh;overflow:auto;font-size:14.5px}
@@ -98,7 +112,8 @@ dialog .dfoot{padding:12px 26px;border-top:1px solid var(--line);text-align:righ
 .gl{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;font-size:13.5px}
 .gl b{font-variant-numeric:tabular-nums}
 @media (max-width:900px){
-  main{grid-template-columns:1fr;grid-template-rows:52vh auto;height:auto}
+  main{grid-template-columns:1fr;grid-template-rows:min(52vh,72vw) auto;flex:none}
+  body{height:auto}
   aside#panel{border-left:0;border-top:1px solid var(--line)}
   header.site p{display:none}
   #legend{display:none}
@@ -149,6 +164,12 @@ dialog .dfoot{padding:12px 26px;border-top:1px solid var(--line);text-align:righ
       <li><b>Footprints are approximate.</b> Service territory is reported by county, so a county is shaded when any part of it is served. On the national view, each county takes the operator serving most of its customers, assuming each utility's customers are spread evenly across its counties.</li>
       <li><b>NERC registrations are matched by name</b> (<span class="nncr"></span> utilities). A missing match does not mean an entity is unregistered: it may be registered under another name or through a joint registration, and many small distribution utilities are below registration thresholds.</li>
     </ul>
+    <h3>Use the data</h3>
+    <ul>
+      <li><b>Download</b> (<span class="yr"></span> data): <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/utilities.csv">utilities</a>, <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/utility_counties.csv">utility–county pairs</a> and <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/balancing_authorities.csv">balancing authorities</a> as CSV, or the <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/grid-data.json">full dataset</a> as JSON. <a href="https://github.com/Clontz-orso/US-Utility-Overview/blob/main/docs/DATA.md" target="_blank" rel="noopener">Column definitions and methods</a>.</li>
+      <li><b>Source code and change log</b> are on <a href="https://github.com/Clontz-orso/US-Utility-Overview" target="_blank" rel="noopener">GitHub</a>. Found something wrong? <a href="https://github.com/Clontz-orso/US-Utility-Overview/issues/new?template=data-correction.yml" target="_blank" rel="noopener">Report a correction</a>.</li>
+      <li><b>Cite as:</b> <span id="citation"></span></li>
+    </ul>
     <h3>NERC function codes</h3>
     <div class="gl" id="glossary"></div>
     <p class="note">For public information and research only. Not for operational, compliance or emergency use.</p>
@@ -163,6 +184,8 @@ dialog .dfoot{padding:12px 26px;border-top:1px solid var(--line);text-align:righ
 <script>
 (function(){
 'use strict';
+var SITE = 'https://clontz-orso.github.io/US-Utility-Overview/';
+var REPO = 'https://github.com/Clontz-orso/US-Utility-Overview';
 var D = JSON.parse(document.getElementById('griddata').textContent);
 var atlas = JSON.parse(document.getElementById('atlas').textContent);
 var OPC = {MISO:'#257de0',SPP:'#f2a600',PJM:'#00b894',ERCOT:'#ec4647',CAISO:'#008a17',NYISO:'#6a4ce2',ISONE:'#ee7fac',NR:'#d4d4d4'};
@@ -254,7 +277,7 @@ var labels = g.append('g');
 
 var zoom = d3.zoom().scaleExtent([1, 40]).on('zoom', function(ev){
   g.attr('transform', ev.transform);
-  labels.selectAll('text').attr('font-size', 13 / ev.transform.k).attr('stroke-width', 3.5 / ev.transform.k);
+  var fs = labelSize(); labels.selectAll('text').style('font-size', fs / ev.transform.k + 'px').style('stroke-width', fs * 0.27 / ev.transform.k + 'px');
 });
 svg.call(zoom).on('dblclick.zoom', null);
 document.getElementById('zin').onclick = function(){ svg.transition().duration(300).call(zoom.scaleBy, 1.6); };
@@ -273,21 +296,24 @@ function fitTo(fipsList){
   svg.transition().duration(750).call(zoom.transform, t);
 }
 
+// map label size in SVG units: 13, or larger on a narrow map so labels stay at least 9px on screen
+function labelSize(){ var s = svg.node().clientWidth / W; return s > 0 ? Math.max(13, 9 / s) : 13; }
 function opLabels(keys){
-  var data = [];
+  var data = [], fs = labelSize(), r = fs / 13;
   keys.forEach(function(k){
     var fs = Object.keys(countyOp).filter(function(f){return countyOp[f] === k && featById[f];});
     if (!fs.length || k === 'NR') return;
     var pts = fs.map(function(f){return path.centroid(featById[f]);}).filter(function(p){return isFinite(p[0]);});
     var x = d3.median(pts, function(p){return p[0];}), y = d3.median(pts, function(p){return p[1];});
     var t = k.indexOf('BA:') === 0 ? (MAPLAB[k.slice(3)] || k.slice(3)) : OP_SHORT[k];
-    if (data.some(function(d){ return Math.abs(d.x - x) < (d.t.length + t.length) * 3.6 && Math.abs(d.y - y) < 15; })) return;
+    if (data.some(function(d){ return Math.abs(d.x - x) < (d.t.length + t.length) * 3.6 * r && Math.abs(d.y - y) < 15 * r; })) return;
     data.push({k:k, x:x, y:y, t:t});
   });
   var tk = d3.zoomTransform(svg.node()).k;
   labels.selectAll('text').data(data, function(d){return d.k;}).join('text').attr('class','oplabel')
     .attr('x', function(d){return d.x;}).attr('y', function(d){return d.y;})
-    .attr('font-size', 13/tk).attr('stroke-width', 3.5/tk).attr('font-weight', function(d){return d.k.indexOf('BA:') === 0 ? 500 : 650;}).text(function(d){return d.t;});
+    // inline styles: the .oplabel stylesheet rule would override presentation attributes
+    .style('font-size', fs/tk + 'px').style('stroke-width', fs*0.27/tk + 'px').style('font-weight', function(d){return d.k.indexOf('BA:') === 0 ? 500 : 650;}).text(function(d){return d.t;});
 }
 
 function byCust(a, b){ return (b.k || -1) - (a.k || -1) || a.n.localeCompare(b.n); }
@@ -317,18 +343,21 @@ function hideTip(){ tip.style.display = 'none'; }
 
 // ---------- state & routing ----------
 var state = {view: {type:'us'}, focus: null};
+function hashOf(v){
+  if (v.type === 'op') return '#op-' + v.key.replace(':', '-');
+  if (v.type === 'u') return '#u-' + v.id + (v.via ? '-' + v.via.replace(':', '-') : '');
+  if (v.type === 'county') return '#c-' + v.fips;
+  return '';
+}
 function go(v, noHash){
   if (v.c) v = {type:'county', fips: v.c, from: v.from};
   state.view = v; render();
   if (!noHash) {
-    var h = '#';
-    if (v.type === 'op') h += 'op-' + v.key.replace(':', '-');
-    else if (v.type === 'u') h += 'u-' + v.id + (v.via ? '-' + v.via.replace(':', '-') : '');
-    else if (v.type === 'county') h += 'c-' + v.fips;
-    if (h === '#') h = location.pathname + location.search;
+    var h = hashOf(v) || location.pathname + location.search;
     if (location.hash !== h) history.pushState(null, '', h);
   }
   document.getElementById('panel').scrollTop = 0;
+  if (!noHash && window.scrollY > 0 && window.matchMedia('(max-width:900px)').matches) window.scrollTo(0, 0); // phones: the page scrolls, not the panel
 }
 function fromHash(){
   var h = location.hash.replace(/^#/, ''), m;
@@ -577,7 +606,7 @@ function renderOp(key){
       .attr('opacity', function(f){ return fs.has(f.id) ? 1 : (cset.has(f.id) ? .28 : 1); });
   };
   var lst = utilList(list, key); pin.appendChild(lst); lst._draw();
-  pin.appendChild(sourceFooter());
+  pin.appendChild(sourceFooter(isBA ? title + ' (balancing authority ' + ba + ')' : title));
   labels.selectAll('text').remove();
   var up = pathTo(key); up = up[up.length - 2];
   legend([{t: (nrFamily ? 'Served by utilities listed' : 'In ' + OP_SHORT[key] + ' (matching filters)'), c: color},
@@ -637,7 +666,7 @@ function renderU(u, via){
     nbl.slice(0, 25).forEach(function(n){ nl.appendChild(utilButton(n)); });
     pin.appendChild(nl);
   }
-  pin.appendChild(sourceFooter());
+  pin.appendChild(sourceFooter(u.n + ' (EIA utility ID ' + u.i + ')'));
   var nrc = ctx.indexOf('BA:') === 0 || ctx.indexOf('RC:') === 0 || ctx.indexOf('NR') === 0, color = nrc ? NR_HL : OPC[ctx];
   var own = new Set(u.fips), foot = new Set(); membersOf(ctx).forEach(function(m){ m.fips.forEach(function(f){ if (inFoot(ctx, f, m)) foot.add(f);}); });
   cpaths.attr('fill', function(f){ return own.has(f.id) ? color : (foot.has(f.id) ? color : 'var(--empty)'); })
@@ -664,7 +693,7 @@ function renderCounty(f, from){
     groups[k].sort(byCust).forEach(function(u){ l.appendChild(utilButton(u, k)); });
     pin.appendChild(l);
   });
-  pin.appendChild(sourceFooter());
+  pin.appendChild(sourceFooter(countyLabel(f) + ' (county FIPS ' + f + ')'));
   if (!from || from.type === 'us') cpaths.attr('fill', function(c){ return countyOp[c.id] ? fillOf(countyOp[c.id]) : 'var(--empty)'; }).attr('opacity', function(c){ return c.id === f ? 1 : .45; });
   else cpaths.attr('opacity', function(c){ return c.id === f ? 1 : .45; });
   cpaths.classed('hl', function(c){ return c.id === f; }); cpaths.filter('.hl').raise();
@@ -677,8 +706,16 @@ function neighborsOf(f){ // counties whose centroid is near f, for context when 
   var c = featById[f] && path.centroid(featById[f]); if (!c || !isFinite(c[0])) return [];
   return counties.filter(function(x){ var p = path.centroid(x); return isFinite(p[0]) && Math.abs(p[0]-c[0]) < 40 && Math.abs(p[1]-c[1]) < 28; }).map(function(x){return x.id;});
 }
-function sourceFooter(){
-  return el('<footer class="src">Sources: U.S. EIA Form EIA-861 (' + D.meta.year + ' data); NERC Compliance Registry (as of ' + esc(D.meta.ncr_asof) + '). Footprints are county-level approximations. <a href="#" class="aboutlink">About the data</a>.</footer>');
+// GitHub issue form for corrections, prefilled with what the reader is looking at
+function correctionUrl(subject){
+  var u = REPO + '/issues/new?template=data-correction.yml';
+  if (subject) u += '&title=' + encodeURIComponent('Data correction: ' + subject) +
+    '&entity=' + encodeURIComponent(subject + ' (' + SITE + hashOf(state.view) + ')');
+  return u;
+}
+function sourceFooter(subject){
+  return el('<footer class="src">Sources: U.S. EIA Form EIA-861 (' + D.meta.year + ' data); NERC Compliance Registry (as of ' + esc(D.meta.ncr_asof) + '). Footprints are county-level approximations. <a href="#" class="aboutlink">About the data</a> · ' +
+    '<a href="' + esc(correctionUrl(subject)) + '" target="_blank" rel="noopener">Report a correction' + (subject ? ' to this page' : '') + '<span class="vh"> (opens GitHub in a new tab)</span></a></footer>');
 }
 document.addEventListener('click', function(e){ if (e.target.classList && e.target.classList.contains('aboutlink')) { e.preventDefault(); openAbout(); } });
 
@@ -692,6 +729,7 @@ dlg.querySelectorAll('.ncrdate').forEach(function(s){s.textContent = D.meta.ncr_
 dlg.querySelectorAll('.nest').forEach(function(s){s.textContent = D.meta.n_est.toLocaleString();});
 dlg.querySelectorAll('.nncr').forEach(function(s){s.textContent = D.meta.n_ncr.toLocaleString();});
 dlg.querySelectorAll('.nflag').forEach(function(s){s.textContent = (D.meta.n_flagdiff||0).toLocaleString();});
+document.getElementById('citation').textContent = 'U.S. Grid Operator & Utility Map, EIA-861 ' + D.meta.year + ' data release (NERC Compliance Registry as of ' + D.meta.ncr_asof + '). ' + SITE;
 document.getElementById('glossary').innerHTML = GLOSS.map(function(gl){return '<b>' + gl[0] + '</b><span>' + esc(gl[1]) + '</span>';}).join('');
 
 go(fromHash(), true);

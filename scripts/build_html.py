@@ -42,3 +42,9 @@ html = html.rstrip('\n') + '\n<!--\nThird-party notices\n\n' + '\n\n'.join(notic
 out_path.parent.mkdir(parents=True, exist_ok=True)
 out_path.write_text(html, encoding='utf-8', newline='\n')
 print(f'wrote {out_path.relative_to(ROOT) if out_path.is_relative_to(ROOT) else out_path} ({len(html):,} bytes)')
+
+# Static files served next to the page: the social preview image (made by scripts/make_og_image.mjs)
+for name in ('og.png',):
+    src = ROOT / 'site' / name
+    if src.is_file():
+        (out_path.parent / name).write_bytes(src.read_bytes())

@@ -9,13 +9,17 @@
     "url": "https://github.com/Clontz-orso/US-Utility-Overview.git"
   },
   "scripts": {
-    "build": "python scripts/build_html.py",
-    "check": "python scripts/check_data.py",
+    "build": "python scripts/build_html.py && python scripts/build_downloads.py",
+    "check": "python scripts/check_data.py && python scripts/check_page.py",
+    "og-image": "node scripts/make_og_image.mjs",
     "serve": "python -m http.server 8000 --directory dist"
   },
   "dependencies": {
     "d3": "^7.9.0",
     "topojson-client": "^3.1.0",
     "us-atlas": "^3.0.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
   }
 }

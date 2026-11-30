@@ -85,6 +85,44 @@ Sorted county FIPS codes. Utilities refer to counties by index into this list.
 | `j` | Joined SPP in 2026: 2 named participant, 1 via the WACM balancing area |
 | `x` | NERC registry match: `id[]`, `name`, `fn[]` functions, `re[]` Regional Entities |
 
+## Downloads
+
+Built by `scripts/build_downloads.py` and published at
+`https://clontz-orso.github.io/US-Utility-Overview/downloads/`. CSVs are UTF-8 with a byte-order
+mark (so Excel reads accented names correctly); lists inside a cell are separated by `;`.
+
+### `utilities.csv` (one row per utility)
+
+| Column | Meaning |
+|---|---|
+| `eia_utility_id`, `name` | EIA utility ID and name |
+| `ownership` | Ownership type |
+| `states` | States where it reports serving counties |
+| `grid_operator` | Where the map places it: RTO name, `BA short name (code)`, or wholesale-only |
+| `rto` | RTOs whose balancing areas its load is in (including 2026 SPP joiners) |
+| `balancing_authorities` | BA codes its load is in |
+| `balancing_authority_by_state` | `ST:BA` pairs; `+` joins several BAs in one state |
+| `reliability_coordinators` | RCs over its non-RTO balancing authorities |
+| `retail_customers`, `county_count` | As reported to EIA; counties it serves |
+| `nerc_region`, `activities` | Long-form filers only; activities are `G`, `T`, `D` |
+| `eia_short_form` | `Y` if it files EIA's short form |
+| `ba_estimated` | `no`, `all states` or `some states` |
+| `rto_markets_reported` | RTO markets reported where they differ from the BA-based placement |
+| `joined_spp_2026` | `Y` if it moved into SPP on April 1, 2026 |
+| `nerc_registry_ids`, `nerc_registered_name`, `nerc_functions` | NERC Compliance Registry name match, if any |
+| `map_url` | Link to the utility on the map |
+
+### `utility_counties.csv` (one row per utility and county)
+`eia_utility_id`, `utility_name`, `state`, `county_fips`, `county_name`.
+
+### `balancing_authorities.csv` (one row per BA)
+`ba_code`, `name`, `short_name`, `rto` (if the BA is an RTO's or joined one), `reliability_coordinator_code`
+and `reliability_coordinator` (non-RTO BAs), `region` (East, West, Alaska & Hawaii), `retail_customers`,
+`utility_count` (utilities reporting load in it), `note`, `map_url`.
+
+### `grid-data.json`
+A copy of `data/grid-data.json`, in the format below.
+
 ## Hand-maintained files
 
 ### `data/ba_rc.json`

@@ -31,6 +31,8 @@ form, or open a discussion in an issue first for anything larger than a small fi
    npm ci
    python scripts/check_data.py
    python scripts/build_html.py
+   python scripts/build_downloads.py
+   python scripts/check_page.py
    python -m http.server 8000 --directory dist
    ```
 3. Changes to `data/ba_rc.json` or `data/grid-data.json` must cite a public source in the PR.
