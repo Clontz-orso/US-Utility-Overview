@@ -50,6 +50,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 420px;flex:1 1 auto;min-he
 .states{fill:none;stroke:#fff;stroke-width:1.1px;vector-effect:non-scaling-stroke;pointer-events:none}
 .baline{fill:none;stroke:#7d858e;stroke-width:.9px;vector-effect:non-scaling-stroke;pointer-events:none;transition:opacity .25s}
 .nation{fill:none;stroke:#9aa1a9;stroke-width:.8px;vector-effect:non-scaling-stroke;pointer-events:none}
+.dirline{fill:none;stroke:#fff;stroke-width:1.6px;vector-effect:non-scaling-stroke;pointer-events:none}
 .oplabel{font:600 13px var(--font);fill:#191919;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
 #tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:300px;display:none;z-index:5}
 #tip b{display:block;margin-bottom:2px}
@@ -102,6 +103,17 @@ dl.facts dd{margin:0}
 .legrow{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink2)}
 .legrow i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
 .more{border:0;background:none;color:var(--accent);cursor:pointer;padding:4px 0;text-decoration:underline}
+.modes{margin:0 0 14px}
+.modes .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.modes .seg button{flex:1;border:0;border-left:1px solid var(--line2);background:#fff;padding:7px 6px;font-size:13px;line-height:1.25;cursor:pointer}
+.modes .seg button:first-child{border-left:0}
+.modes .seg button:hover{background:var(--plane)}
+.modes .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+.share{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:4px 0 6px;background:var(--line)}
+.share span{display:block;height:100%;border-right:1px solid #fff}
+.rlist .sw{margin-top:2px;align-self:flex-start}
+.rlist .num{text-align:right;white-space:nowrap}
+.rlist .num b{display:block;font-weight:600;color:var(--ink)}
 footer.src{position:relative;font-size:12px;color:var(--ink2);border-top:1px solid var(--line);margin-top:22px;padding-top:12px}
 dialog{max-width:680px;border:1px solid var(--line2);border-radius:14px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(20,24,30,.45)}
@@ -117,6 +129,8 @@ dialog .dfoot{padding:12px 26px;border-top:1px solid var(--line);text-align:righ
   aside#panel{border-left:0;border-top:1px solid var(--line)}
   header.site p{display:none}
   #legend{display:none}
+  .filters{flex-wrap:wrap}
+  .filters input{flex-basis:100%}
 }
 </style>
 </head>
@@ -158,6 +172,7 @@ dialog .dfoot{padding:12px 26px;border-top:1px solid var(--line);text-align:righ
     <h3>How to read it</h3>
     <ul>
       <li><b>Utilities are placed by balancing authority</b>, the area where their load is physically balanced, as reported to EIA for each state. A utility in an RTO's balancing area is shown in that RTO; outside RTOs it is shown under its Balancing Authority, with that BA's Reliability Coordinator noted. A Balancing Authority balances a utility's load; it does not own or direct it. Operators and utilities are listed largest first by retail customers.</li>
+      <li><b>Reliability Coordinator and Balancing Authority views.</b> "Color the map by" splits the whole country by Reliability Coordinator or by Balancing Authority, RTO areas included, each with a list of all of them. Each RTO is its own Reliability Coordinator except CAISO, whose area RC West oversees.</li>
       <li><b>RTO market participation can differ.</b> <span class="nflag"></span> utilities report trading in an RTO market whose balancing area their load is not in (for example, a utility in the LG&amp;E/KU area that reports MISO participation). Their pages note this.</li>
       <li><b>Estimated balancing authorities.</b> <span class="nest"></span> utilities report no balancing authority. They are placed in the one most neighboring utilities in their counties report and marked "est.". Isolated Alaska and Hawaii systems with no reported balancing authority are grouped together.</li>
       <li><b>2026 changes.</b> EIA's data is for <span class="yr"></span>. Utilities in WAPA's Rocky Mountain balancing area, and named entities that joined SPP's RTO on April 1, 2026, are shown in SPP and marked "joined 2026".</li>
@@ -166,7 +181,7 @@ dialog .dfoot{padding:12px 26px;border-top:1px solid var(--line);text-align:righ
     </ul>
     <h3>Use the data</h3>
     <ul>
-      <li><b>Download</b> (<span class="yr"></span> data): <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/utilities.csv">utilities</a>, <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/utility_counties.csv">utility–county pairs</a> and <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/balancing_authorities.csv">balancing authorities</a> as CSV, or the <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/grid-data.json">full dataset</a> as JSON. <a href="https://github.com/Clontz-orso/US-Utility-Overview/blob/main/docs/DATA.md" target="_blank" rel="noopener">Column definitions and methods</a>.</li>
+      <li><b>Download</b> (<span class="yr"></span> data): <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/utilities.csv">utilities</a>, <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/utility_counties.csv">utility–county pairs</a>, <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/balancing_authorities.csv">balancing authorities</a> and <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/reliability_coordinators.csv">reliability coordinators</a> as CSV, or the <a href="https://clontz-orso.github.io/US-Utility-Overview/downloads/grid-data.json">full dataset</a> as JSON. <a href="https://github.com/Clontz-orso/US-Utility-Overview/blob/main/docs/DATA.md" target="_blank" rel="noopener">Column definitions and methods</a>.</li>
       <li><b>Source code and change log</b> are on <a href="https://github.com/Clontz-orso/US-Utility-Overview" target="_blank" rel="noopener">GitHub</a>. Found something wrong? <a href="https://github.com/Clontz-orso/US-Utility-Overview/issues/new?template=data-correction.yml" target="_blank" rel="noopener">Report a correction</a>.</li>
       <li><b>Cite as:</b> <span id="citation"></span></li>
     </ul>
@@ -225,19 +240,33 @@ function areaKeysOf(u, f){ // grid areas (RTO key or 'BA:code') this utility has
   return Object.keys(ks);
 }
 
+function rcOf(b){ return (BAS[b] || {}).rc || 'UNK'; }
+function basOf(u){ var o = {}; if (u.s) Object.keys(u.s).forEach(function(st){ u.s[st].forEach(function(b){ o[b] = 1; }); }); return Object.keys(o); }
+var RC_BY = {}; RCS.forEach(function(r){ RC_BY[r.k] = r; });
+function rcLabel(rc){ return RC_SHORT[rc] || rcName[rc] || rc; }
 function membersOf(key){ // 'ERCOT' | 'NR' | 'RC:TVA' | 'BA:LGEE' | 'NR:none'
   return U.filter(function(u){
     if (key === 'NR') return u.ops.indexOf('NR') >= 0;
-    if (key.indexOf('RC:') === 0) { var rc = key.slice(3); return u.p.some(function(p){ return p.indexOf('BA:') === 0 && (BAS[p.slice(3)] || {}).rc === rc; }); }
+    if (key.indexOf('RC:') === 0) { // every utility with load in a BA this RC oversees, RTO areas included
+      var rc = key.slice(3);
+      return basOf(u).some(function(b){ return rcOf(b) === rc; }) || u.p.some(function(p){ return p.indexOf('BA:') === 0 && rcOf(p.slice(3)) === rc; });
+    }
     return u.p.indexOf(key) >= 0;
   });
 }
+// utilities placed under a non-RTO BA this RC oversees (the "Not in an RTO" page counts these)
+function nrMembersOf(rc){ return U.filter(function(u){ return u.p.some(function(p){ return p.indexOf('BA:') === 0 && rcOf(p.slice(3)) === rc; }); }); }
+// the page that best shows an RC: an RTO that is only its own RC is shown by its RTO page
+function rcView(rc){ var r = RC_BY[rc];
+  if (r && r.rto && r.bas.every(function(b){ return BA_RTO[b] === r.rto; })) return {type:'op', key:r.rto};
+  return {type:'op', key:'RC:' + rc}; }
+function baView(b){ return {type:'op', key: BA_RTO[b] || 'BA:' + b}; }
 // does county f (served by utility u) count toward key's footprint?
 function inFoot(key, f, u){
   if (!u || !u.s) return true;
   var bs = u.s[STATE_AB[f.slice(0,2)]] || [];
   if (key === 'NR') return bs.some(function(b){ return !BA_RTO[b]; });
-  if (key.indexOf('RC:') === 0) { var rc = key.slice(3); return bs.some(function(b){ return !BA_RTO[b] && (BAS[b] || {}).rc === rc; }); }
+  if (key.indexOf('RC:') === 0) { var rc = key.slice(3); return bs.some(function(b){ return rcOf(b) === rc; }); }
   if (key.indexOf('BA:') === 0) return bs.indexOf(key.slice(3)) >= 0;
   if (key === 'NR:none') return false;
   return bs.some(function(b){ return BA_RTO[b] === key; }) || (u.j === 2 && key === 'SPP');
@@ -267,13 +296,88 @@ var featById = {}; counties.forEach(function(f){featById[f.id] = f;});
 var cnames = {}; counties.forEach(function(f){cnames[f.id] = f.properties.name;});
 var cpaths = g.append('g').selectAll('path').data(counties).join('path')
   .attr('class','county').attr('d', path)
-  .on('mousemove', onHover).on('mouseleave', hideTip).on('click', function(ev, f){ go({c: f.id, from: state.view}); });
+  .on('mousemove', onHover).on('mouseleave', hideTip).on('click', function(ev, f){
+    if (state.view.type === 'dir') { var dd = dirData(state.view.mode), it = dd.byKey[dd.county[f.id]]; if (it) { go(it.v); return; } }
+    go({c: f.id, from: state.view}); });
 g.append('path').datum(topojson.mesh(atlas, atlas.objects.states, function(a,b){return a !== b;})).attr('class','states').attr('d', path);
 g.append('path').datum(topojson.feature(atlas, atlas.objects.nation)).attr('class','nation').attr('d', path);
 var baLines = g.append('path').attr('class','baline')
   .datum(topojson.mesh(atlas, atlas.objects.counties, function(a, b){ return a !== b && countyOp[a.id] !== countyOp[b.id] && (!OPC[countyOp[a.id]] || !OPC[countyOp[b.id]]) && countyOp[a.id] && countyOp[b.id]; }))
   .attr('d', path);
+var dirLines = g.append('path').attr('class','dirline').attr('opacity', 0);
 var labels = g.append('g');
+
+// ---------- directory: the country by Reliability Coordinator or Balancing Authority ----------
+// RTOs keep their operator colors; the rest get colors of their own
+var RC_COL = {MISO:OPC.MISO, PJM:OPC.PJM, ERCOT:OPC.ERCOT, NYISO:OPC.NYISO, ISONE:OPC.ISONE, SPP:OPC.SPP, RCW:OPC.CAISO,
+  SPPW:'#a8741a', TVA:'#8c564b', VACS:'#17becf', SOCO:'#b5b82c', FRCC:'#1f4e9c', NBPC:'#7f7f7f', NONE:'#b9c0c7', UNK:'#d4d4d4'};
+var BA_PAL = ['#257de0','#f2a600','#00b894','#ec4647','#6a4ce2','#ee7fac','#008a17','#8c564b','#17becf','#b5b82c','#a8741a','#1f4e9c'];
+var baUtils = {}, baFips = {}; // BA -> utilities with load in it; counties where they serve in it
+U.forEach(function(u){
+  basOf(u).forEach(function(b){ (baUtils[b] = baUtils[b] || []).push(u); });
+  u.fips.forEach(function(f){ ((u.s && u.s[STATE_AB[f.slice(0,2)]]) || []).forEach(function(b){ (baFips[b] = baFips[b] || new Set()).add(f); }); });
+});
+// county -> key serving most of its customers, where keyOf maps a BA to the key (same weighting as countyOp)
+function dominant(keyOf){
+  var out = {};
+  Object.keys(countyUtils).forEach(function(f){
+    var w = {}, st = STATE_AB[f.slice(0,2)];
+    countyUtils[f].forEach(function(i){
+      var u = U[i], bs = u.s && u.s[st]; if (!bs || !bs.length) return;
+      var x = (u.k || 1) / Math.max(1, u.c.length) / bs.length;
+      bs.forEach(function(b){ var k = keyOf(b); w[k] = (w[k] || 0) + x; });
+    });
+    var best = null, bv = -1; Object.keys(w).forEach(function(k){ if (w[k] > bv) { bv = w[k]; best = k; } });
+    if (best) out[f] = best;
+  });
+  return out;
+}
+var countyNbrs = null; // county id -> neighboring county ids
+function neighborsById(){
+  if (countyNbrs) return countyNbrs;
+  var geos = atlas.objects.counties.geometries, nb = topojson.neighbors(geos); countyNbrs = {};
+  geos.forEach(function(gm, i){ countyNbrs[gm.id] = nb[i].map(function(j){ return geos[j].id; }); });
+  return countyNbrs;
+}
+var DIR = {};
+function dirData(mode){
+  if (DIR[mode]) return DIR[mode];
+  var isRC = mode === 'rc', total = 0;
+  Object.keys(BAS).forEach(function(b){ total += BAS[b].k || 0; });
+  var items = (isRC ? RCS.map(function(r){ return r.k; }) : Object.keys(BAS)).map(function(k){
+    var bas = isRC ? RC_BY[k].bas : [k], us = new Set(), fs = new Set(), cust = 0;
+    bas.forEach(function(b){ cust += BAS[b].k || 0; (baUtils[b] || []).forEach(function(u){ us.add(u); }); (baFips[b] || new Set()).forEach(function(f){ fs.add(f); }); });
+    var sts = Array.from(new Set(Array.from(fs).map(function(f){ return STATE_AB[f.slice(0,2)]; }))).filter(Boolean).sort();
+    var it = {k:k, bas:bas, cust:cust, share: total ? cust / total : 0, nU:us.size, nC:fs.size, fips:fs, states:sts, rto: isRC ? RC_BY[k].rto : BA_RTO[k]};
+    if (isRC) { it.t = rcLabel(k); it.full = rcName[k]; it.v = rcView(k);
+      it.sub = bas.length + ' balancing authorit' + (bas.length === 1 ? 'y' : 'ies') + (k === 'RCW' ? ', including CAISO' : ''); }
+    else { it.t = baShort(k); it.full = BAS[k].n; it.v = baView(k);
+      it.sub = k + (BA_RTO[k] ? ' · ' + (BAS[k].rto2026 ? 'joined ' + OP_SHORT[BA_RTO[k]] + ' 2026' : OP_SHORT[BA_RTO[k]] + ' market') : '') +
+        (rcOf(k) !== 'NONE' && rcOf(k) !== 'UNK' && !(BA_RTO[k] && (RC_BY[rcOf(k)] || {}).rto === BA_RTO[k]) ? ' · RC: ' + rcLabel(rcOf(k)) : ''); }
+    return it;
+  }).filter(function(it){ return it.nU || it.cust; });
+  var byKey = {}; items.forEach(function(it){ byKey[it.k] = it; });
+  var county = dominant(isRC ? rcOf : function(b){ return b; });
+  var color = {};
+  if (isRC) items.forEach(function(it){ color[it.k] = RC_COL[it.k] || RC_COL.UNK; });
+  else { // neighbors never share a color; RTO areas keep their operator color where they can
+    var nbr = neighborsById(), adj = {}, used = {};
+    Object.keys(county).forEach(function(f){ (nbr[f] || []).forEach(function(n){ var a = county[f], b = county[n];
+      if (b && a !== b) { (adj[a] = adj[a] || {})[b] = 1; (adj[b] = adj[b] || {})[a] = 1; } }); });
+    items.slice().sort(function(a, b){ return b.cust - a.cust; }).forEach(function(it){
+      var taken = {}; Object.keys(adj[it.k] || {}).forEach(function(n){ if (color[n]) taken[color[n]] = 1; });
+      var pref = BA_RTO[it.k] && !BAS[it.k].rto2026 ? OPC[BA_RTO[it.k]] : null;
+      var c = pref && !taken[pref] ? pref : BA_PAL.filter(function(p){ return !taken[p]; }).sort(function(p, q){ return (used[p] || 0) - (used[q] || 0); })[0] || BA_PAL[0];
+      color[it.k] = c; used[c] = (used[c] || 0) + 1;
+    });
+  }
+  var mesh = topojson.mesh(atlas, atlas.objects.counties, function(a, b){ return a !== b && county[a.id] && county[b.id] && county[a.id] !== county[b.id]; });
+  return (DIR[mode] = {mode:mode, items:items, byKey:byKey, county:county, color:color, mesh:mesh, total:total});
+}
+function dirLabelText(mode, k){
+  if (mode === 'rc') return k === 'NONE' ? null : (RC_SHORT[k] || k);
+  return MAPLAB[k] || (BA_RTO[k] && !BAS[k].rto2026 ? OP_SHORT[BA_RTO[k]] : null);
+}
 
 var zoom = d3.zoom().scaleExtent([1, 40]).on('zoom', function(ev){
   g.attr('transform', ev.transform);
@@ -299,21 +403,26 @@ function fitTo(fipsList){
 // map label size in SVG units: 13, or larger on a narrow map so labels stay at least 9px on screen
 function labelSize(){ var s = svg.node().clientWidth / W; return s > 0 ? Math.max(13, 9 / s) : 13; }
 function opLabels(keys){
-  var data = [], fs = labelSize(), r = fs / 13;
+  placeLabels(keys, countyOp, function(k){ return k.indexOf('BA:') === 0 ? (MAPLAB[k.slice(3)] || k.slice(3)) : OP_SHORT[k]; },
+    function(k){ return k.indexOf('BA:') === 0; });
+}
+// label each key at the median of its counties' centroids, skipping labels that would overlap
+function placeLabels(keys, cmap, textOf, isLight){
+  var data = [], fs = labelSize(), r = fs / 13, byKey = {};
+  Object.keys(cmap).forEach(function(f){ if (featById[f]) (byKey[cmap[f]] = byKey[cmap[f]] || []).push(f); });
   keys.forEach(function(k){
-    var fs = Object.keys(countyOp).filter(function(f){return countyOp[f] === k && featById[f];});
-    if (!fs.length || k === 'NR') return;
+    var fs = byKey[k] || [], t = textOf(k);
+    if (!fs.length || k === 'NR' || !t) return;
     var pts = fs.map(function(f){return path.centroid(featById[f]);}).filter(function(p){return isFinite(p[0]);});
     var x = d3.median(pts, function(p){return p[0];}), y = d3.median(pts, function(p){return p[1];});
-    var t = k.indexOf('BA:') === 0 ? (MAPLAB[k.slice(3)] || k.slice(3)) : OP_SHORT[k];
     if (data.some(function(d){ return Math.abs(d.x - x) < (d.t.length + t.length) * 3.6 * r && Math.abs(d.y - y) < 15 * r; })) return;
-    data.push({k:k, x:x, y:y, t:t});
+    data.push({k:k, x:x, y:y, t:t, light: isLight(k)});
   });
   var tk = d3.zoomTransform(svg.node()).k;
   labels.selectAll('text').data(data, function(d){return d.k;}).join('text').attr('class','oplabel')
     .attr('x', function(d){return d.x;}).attr('y', function(d){return d.y;})
     // inline styles: the .oplabel stylesheet rule would override presentation attributes
-    .style('font-size', fs/tk + 'px').style('stroke-width', fs*0.27/tk + 'px').style('font-weight', function(d){return d.k.indexOf('BA:') === 0 ? 500 : 650;}).text(function(d){return d.t;});
+    .style('font-size', fs/tk + 'px').style('stroke-width', fs*0.27/tk + 'px').style('font-weight', function(d){return d.light ? 500 : 650;}).text(function(d){return d.t;});
 }
 
 function byCust(a, b){ return (b.k || -1) - (a.k || -1) || a.n.localeCompare(b.n); }
@@ -323,7 +432,11 @@ function countyLabel(f){ return (cnames[f] || 'County') + ', ' + (STATE_AB[f.sli
 function onHover(ev, f){
   var list = (countyUtils[f.id] || []).map(function(i){return U[i];}).sort(byCust);
   var h = '<b>' + esc(countyLabel(f.id)) + '</b>';
-  if (!list.length) h += '<span style="color:#5f6670">No utility reported in EIA-861</span>';
+  var dd = state.view.type === 'dir' ? dirData(state.view.mode) : null, dk = dd && dd.county[f.id];
+  if (dd) h += dk ? '<span class="sw" style="background:' + dd.color[dk] + '"></span>' + esc(dd.byKey[dk] ? dd.byKey[dk].full : dk) +
+    '<br><span style="color:#5f6670">' + (dd.mode === 'rc' ? 'Reliability Coordinator' : 'Balancing Authority') + ' for most customers here. Click to open.</span>'
+    : '<span style="color:#5f6670">No utility reported in EIA-861</span>';
+  else if (!list.length) h += '<span style="color:#5f6670">No utility reported in EIA-861</span>';
   else {
     h += '<span style="color:#5f6670">' + list.length + ' utilit' + (list.length === 1 ? 'y' : 'ies') + '</span><br>';
     list.slice(0, 5).forEach(function(u){
@@ -344,6 +457,7 @@ function hideTip(){ tip.style.display = 'none'; }
 // ---------- state & routing ----------
 var state = {view: {type:'us'}, focus: null};
 function hashOf(v){
+  if (v.type === 'dir') return '#by-' + v.mode;
   if (v.type === 'op') return '#op-' + v.key.replace(':', '-');
   if (v.type === 'u') return '#u-' + v.id + (v.via ? '-' + v.via.replace(':', '-') : '');
   if (v.type === 'county') return '#c-' + v.fips;
@@ -365,6 +479,7 @@ function fromHash(){
   if ((m = h.match(/^op-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)$/))) return {type:'op', key:key(m[1])};
   if ((m = h.match(/^u-(\d+)(?:-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?))?$/)) && byId[m[1]]) return {type:'u', id:+m[1], via:key(m[2])};
   if ((m = h.match(/^c-(\d{5})$/))) return {type:'county', fips:m[1]};
+  if ((m = h.match(/^by-(rc|ba)$/))) return {type:'dir', mode:m[1]};
   return {type:'us'};
 }
 window.addEventListener('hashchange', function(){ go(fromHash(), true); });
@@ -393,7 +508,21 @@ function keyLabel(k){
   return OP_SHORT[k] || k;
 }
 function pathTo(key){
-  return [{t:'United States', v:{type:'us'}}, {t:keyLabel(key), v:{type:'op', key:key}}];
+  var p = [{t:'United States', v:{type:'us'}}];
+  if (key.indexOf('RC:') === 0) p.push({t:'Reliability Coordinators', v:{type:'dir', mode:'rc'}});
+  else if (key.indexOf('BA:') === 0) p.push({t:'Balancing Authorities', v:{type:'dir', mode:'ba'}});
+  return p.concat([{t:keyLabel(key), v:{type:'op', key:key}}]);
+}
+// "Color the map by" switch shown on the national views
+function modeSwitch(cur){
+  var box = el('<div class="modes" role="group" aria-labelledby="modelab"><div class="kicker" id="modelab" style="margin-bottom:5px">Color the map by</div><div class="seg"></div></div>').firstElementChild;
+  [['op', 'Grid operator', {type:'us'}], ['rc', 'Reliability Coordinator', {type:'dir', mode:'rc'}], ['ba', 'Balancing Authority', {type:'dir', mode:'ba'}]].forEach(function(m){
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1];
+    b.setAttribute('aria-pressed', m[0] === cur ? 'true' : 'false');
+    b.onclick = function(){ if (m[0] !== cur) go(m[2]); };
+    box.querySelector('.seg').appendChild(b);
+  });
+  return box;
 }
 
 function searchBox(){
@@ -491,9 +620,10 @@ function legend(items, title){
 
 function render(){
   var v = state.view; pin.innerHTML = ''; hideTip(); paintCtx = null;
-  baLines.attr('opacity', 0);
+  baLines.attr('opacity', 0); dirLines.attr('opacity', 0);
   cpaths.classed('hl', false);
   if (v.type === 'us') return renderUS();
+  if (v.type === 'dir') return renderDir(v.mode);
   if (v.type === 'op') return renderOp(v.key);
   if (v.type === 'u') return renderU(byId[v.id], v.via);
   if (v.type === 'county') return renderCounty(v.fips, v.from);
@@ -502,6 +632,7 @@ function render(){
 function renderUS(){
   pin.appendChild(crumbs([{t:'United States'}]));
   pin.appendChild(searchBox());
+  pin.appendChild(modeSwitch('op'));
   pin.appendChild(el('<div class="kicker">Start here</div><h2 class="title">Who runs the grid?</h2><p class="lead">Every area is balanced by one grid operator: an ISO/RTO in organized markets, or elsewhere a Balancing Authority, usually a large utility or federal power agency. Pick one, largest first, or click any county on the map.</p>'));
   function section(title, items, limit){
     pin.appendChild(el('<h3>' + esc(title) + '</h3>'));
@@ -542,6 +673,62 @@ function renderUS(){
   state.focus = null; fitTo(null);
 }
 
+function renderDir(mode){
+  var dd = dirData(mode), isRC = mode === 'rc', noun = isRC ? 'Reliability Coordinators' : 'Balancing Authorities';
+  pin.appendChild(crumbs([{t:'United States', v:{type:'us'}}, {t:noun}]));
+  pin.appendChild(searchBox());
+  pin.appendChild(modeSwitch(mode));
+  pin.appendChild(el('<div class="kicker">All ' + dd.items.length + ' ' + noun.toLowerCase() + '</div><h2 class="title">' + (isRC ? 'Who oversees reliability?' : 'Who balances the grid?') + '</h2><p class="lead">' +
+    (isRC ? 'A Reliability Coordinator has the highest operating authority for reliability over a wide area: it watches the grid across many Balancing Authorities and can direct them in an emergency. Each RTO is its own Reliability Coordinator, except CAISO, which RC West oversees. Alaska and Hawaii have none.'
+          : 'A Balancing Authority keeps supply and demand in balance minute to minute across its area. Inside an RTO the RTO is the Balancing Authority; elsewhere it is usually a large utility or federal power agency. Colors only tell neighbors apart.') + '</p>'));
+  var sorted = dd.items.slice().sort(function(a, b){ return b.cust - a.cust; });
+  var bar = '<div class="share" aria-hidden="true">' + sorted.map(function(it){ return it.share >= 0.002 ? '<span style="width:' + (100 * it.share).toFixed(2) + '%;background:' + dd.color[it.k] + '" title="' + esc(it.t + ': ' + (100 * it.share).toFixed(1) + '%') + '"></span>' : ''; }).join('') + '</div>';
+  var top = sorted.slice(0, 3).map(function(it){ return esc(it.t) + ' ' + Math.round(100 * it.share) + '%'; }).join(', ');
+  pin.appendChild(el('<h3>Share of U.S. retail customers</h3>' + bar + '<div class="cnt">Largest: ' + top + '</div>'));
+  pin.appendChild(el('<h3>' + noun + '</h3>'));
+  var f = el('<div class="filters"><input type="search" aria-label="Filter ' + noun + ' by name or code" placeholder="Filter by name or code"><select aria-label="Sort ' + noun + '"><option value="cust">Most customers</option><option value="nU">Most utilities</option><option value="nC">Most counties</option><option value="t">Name</option></select>' +
+    (isRC ? '' : '<select aria-label="Filter by market"><option value="">In and outside RTOs</option><option value="rto">In an RTO</option><option value="nr">Outside RTOs</option></select>') + '</div>');
+  var fi = f.querySelector('input'), sels = f.querySelectorAll('select'), so = sels[0], fr = sels[1];
+  var cnt = document.createElement('div'); cnt.className = 'cnt'; cnt.style.margin = '0 0 8px';
+  var rl = document.createElement('div'); rl.className = 'rlist';
+  // hovering a row shows every county it serves, in its color; the rest fades
+  function highlight(it){
+    cpaths.attr('fill', function(c){ return it && it.fips.has(c.id) ? dd.color[it.k] : (dd.county[c.id] ? dd.color[dd.county[c.id]] : 'var(--empty)'); })
+      .attr('opacity', function(c){ return !it || it.fips.has(c.id) ? 1 : .2; });
+  }
+  function draw(){
+    var q = fi.value.trim().toLowerCase(), s = so.value, r = fr ? fr.value : '';
+    var l = dd.items.filter(function(it){ return (!q || (it.t + ' ' + it.full + ' ' + it.k).toLowerCase().indexOf(q) >= 0) && (!r || (r === 'rto') === !!it.rto); })
+      .sort(function(a, b){ return s === 't' ? a.t.localeCompare(b.t) : (b[s] - a[s]) || (b.cust - a.cust); });
+    cnt.textContent = l.length + ' of ' + dd.items.length + ' ' + noun.toLowerCase();
+    rl.innerHTML = '';
+    l.forEach(function(it){
+      var st = it.states.length > 4 ? it.states.length + ' states' : it.states.join(', ');
+      var b = el('<button type="button"><span class="sw" style="background:' + dd.color[it.k] + '"></span><span class="nm">' + esc(it.t) +
+        '<br><span class="cnt" style="font-weight:400">' + esc(it.sub) + '<br>' + it.nU.toLocaleString() + ' utilit' + (it.nU === 1 ? 'y' : 'ies') + ' · ' + it.nC.toLocaleString() + ' counties' + (st ? ' · ' + esc(st) : '') + '</span></span>' +
+        '<span class="cnt num"><b>' + (fmtK(it.cust) || '–') + '</b>' + (it.share >= 0.001 ? (100 * it.share).toFixed(1) + '%' : '<0.1%') + '</span></button>').firstChild;
+      b.setAttribute('aria-label', it.full + ', ' + (it.cust || 0).toLocaleString() + ' customers, ' + it.nU + ' utilities');
+      b.onclick = function(){ go(it.v); };
+      b.onmouseenter = b.onfocus = function(){ highlight(it); };
+      b.onmouseleave = b.onblur = function(){ highlight(null); };
+      rl.appendChild(b);
+    });
+  }
+  fi.oninput = draw; so.onchange = draw; if (fr) fr.onchange = draw;
+  pin.appendChild(f); pin.appendChild(cnt); pin.appendChild(rl); draw();
+  pin.appendChild(el('<p class="note">Customers are retail customers reported to EIA in each balancing area. Counties are those where a utility reports serving load in the area, so neighboring areas share some counties. On the map, each county takes the ' + (isRC ? 'Reliability Coordinator' : 'Balancing Authority') + ' serving most of its customers.' + (isRC ? '' : ' WAPA Rocky Mountain is shown as EIA reported it for ' + D.meta.year + '; it became part of SPP\'s West balancing area on April 1, 2026.') + '</p>'));
+  pin.appendChild(sourceFooter());
+  cpaths.attr('fill', function(c){ return dd.county[c.id] ? dd.color[dd.county[c.id]] : 'var(--empty)'; }).attr('opacity', 1);
+  dirLines.datum(dd.mesh).attr('d', path).attr('opacity', 1);
+  labels.selectAll('text').remove();
+  placeLabels(sorted.map(function(it){ return it.k; }), dd.county, function(k){ return dirLabelText(mode, k); }, function(k){ return !isRC && !BA_RTO[k]; });
+  if (isRC) legend(sorted.filter(function(it){ return Object.keys(dd.county).some(function(c){ return dd.county[c] === it.k; }); })
+      .map(function(it){ return {t:it.t, c:dd.color[it.k], v:it.v}; }).concat([{t:'No utility reported', c:'#f1f2f3'}]), 'Reliability Coordinator');
+  else legend([{t:'Each color is one of ' + dd.items.length + ' balancing authorities; neighbors never share one. Hover a name in the list to find it.'},
+    {t:'No utility reported', c:'#f1f2f3'}, {t:'← Color by grid operator', link:1, v:{type:'us'}}], 'Balancing Authority');
+  state.focus = null; fitTo(null);
+}
+
 function renderOp(key){
   var isNR = key === 'NR', isRC = key.indexOf('RC:') === 0, isBA = key.indexOf('BA:') === 0, isNone = key === 'NR:none';
   var nrFamily = isNR || isRC || isBA || isNone;
@@ -563,18 +750,31 @@ function renderOp(key){
   pin.appendChild(el('<div class="kicker">' + esc(kick) + '</div><h2 class="title">' + esc(title) + '</h2><p class="lead">' + esc(lead) + '</p>'));
   var withT = list.filter(function(u){return u.c.length;});
   var cset = new Set(); withT.forEach(function(u){u.fips.forEach(function(f){ if (inFoot(key, f, u)) cset.add(f);});});
-  var facts = '<dl class="facts">';
+  var facts = '<dl class="facts">', rcLinks = [];
+  function rcLink(rc, label){ rcLinks.push(rc); return '<button type="button" class="more rclink" data-rc="' + esc(rc) + '" style="padding:0">' + esc(label || rcName[rc]) + '</button>'; }
   if (isBA) {
     if (BAS[ba].n !== title) facts += '<dt>Registered name</dt><dd>' + esc(BAS[ba].n) + '</dd>';
     var rc = (BAS[ba] || {}).rc;
-    facts += '<dt>Reliability Coordinator</dt><dd>' + (rc && rc !== 'NONE' && rc !== 'UNK' ? '<button type="button" class="more rclink" style="padding:0">' + esc(rcName[rc]) + '</button>' : esc(rcName[rc] || 'Not identified')) + '</dd>';
+    facts += '<dt>Reliability Coordinator</dt><dd>' + (rc && rc !== 'NONE' && rc !== 'UNK' ? rcLink(rc) : esc(rcName[rc] || 'Not identified')) + '</dd>';
   }
-  var kc = isBA ? BAS[ba].k : (OPC[key] && key !== 'NR' ? (D.ops.filter(function(o){return o.k === key;})[0] || {}).kc : 0);
+  var rtoBAs = OPC[key] && !nrFamily ? Object.keys(BAS).filter(function(b){ return BA_RTO[b] === key; }) : [];
+  if (rtoBAs.length) { // an RTO: who coordinates reliability across its balancing areas
+    var rcsHere = Array.from(new Set(rtoBAs.map(rcOf))).filter(function(r){ return r !== 'NONE' && r !== 'UNK'; });
+    facts += '<dt>Reliability Coordinator</dt><dd>' + rcsHere.map(function(r){
+      var mine = (RC_BY[r] || {}).rto === key, where = rtoBAs.filter(function(b){ return rcOf(b) === r && BAS[b].rto2026; });
+      return (mine ? esc(OP_SHORT[key]) + ' itself' + (RC_BY[r].bas.length > 1 ? ' (' + rcLink(r, 'whole RC area') + ')' : '') : rcLink(r, rcLabel(r))) +
+        (where.length ? ' for ' + esc(where.map(baShort).join(', ')) + ', which joined in 2026' : '');
+    }).join('; ') + '</dd>';
+  }
+  var rcAll = isRC ? (RC_BY[key.slice(3)] || {bas:[]}) : null;
+  var kc = isBA ? BAS[ba].k : isRC ? rcAll.bas.reduce(function(s, b){ return s + (BAS[b].k || 0); }, 0) : (OPC[key] && key !== 'NR' ? (D.ops.filter(function(o){return o.k === key;})[0] || {}).kc : 0);
   if (kc) facts += '<dt>Retail customers</dt><dd>' + kc.toLocaleString() + '</dd>';
   facts += '<dt>Utilities</dt><dd>' + list.length.toLocaleString() + (list.length !== withT.length && !isNone ? ' (' + (list.length-withT.length) + ' with no retail territory)' : '') + '</dd>';
   if (cset.size) facts += '<dt>Counties served</dt><dd>' + cset.size.toLocaleString() + '</dd><dt>States</dt><dd>' + Array.from(new Set(Array.from(cset).map(function(f){return STATE_AB[f.slice(0,2)];}))).sort().join(', ') + '</dd>';
   pin.appendChild(el(facts + '</dl>'));
-  var rcl = pin.querySelector('.rclink'); if (rcl) rcl.onclick = function(){ go({type:'op', key:'RC:' + BAS[ba].rc}); };
+  pin.querySelectorAll('.rclink').forEach(function(b){ b.onclick = function(){ go(rcView(b.getAttribute('data-rc'))); }; });
+  if (isRC) { var inRto = rcAll.bas.filter(function(b){ return BA_RTO[b]; });
+    if (inRto.length) pin.appendChild(el('<p class="note">Its area includes RTO balancing areas: ' + esc(inRto.map(function(b){ return baShort(b) + (BAS[b].rto2026 ? ' (joined ' + OP_SHORT[BA_RTO[b]] + ' in 2026)' : ''); }).join(', ')) + '. Utilities there are listed below too.</p>')); }
   if (isBA && ba === 'TVA') pin.appendChild(el('<p class="note">TVA is both the Balancing Authority for its own area and the Reliability Coordinator for a wider area that also covers LG&amp;E and KU and Associated Electric Cooperative. Those are separate balancing authorities, not part of TVA.</p>'));
   if (isBA && BAS[ba].note) pin.appendChild(el('<p class="note warn">' + esc(BAS[ba].note) + '</p>'));
   if (key === 'SPP') pin.appendChild(el('<p class="note">SPP\'s RTO expanded into the Western Interconnection on April 1, 2026, adding a West balancing area built largely on WAPA\'s Rocky Mountain region. Utilities there are shown in SPP and marked "joined 2026".</p>'));
@@ -590,13 +790,14 @@ function renderOp(key){
     pin.appendChild(rl);
   }
   if (isNR) {
-    navList('Reliability Coordinators', RCS.map(function(r){ return {k:'RC:' + r.k, t:r.n, n:membersOf('RC:' + r.k).length, sub:r.bas.length + ' balancing authorit' + (r.bas.length === 1 ? 'y' : 'ies')}; })
+    navList('Reliability Coordinators', RCS.map(function(r){ var nb = r.bas.filter(function(b){ return !BA_RTO[b]; }).length;
+      return {k:'RC:' + r.k, t:r.n, n:nrMembersOf(r.k).length, sub:nb + ' balancing authorit' + (nb === 1 ? 'y' : 'ies') + ' outside RTOs'}; })
       .filter(function(x){return x.n;}).sort(function(a,b){return b.n-a.n;})
       .concat([{k:'NR:none', t:'Wholesale-only entities', n:membersOf('NR:none').length, sub:'No retail territory'}]));
   }
   if (isRC) {
-    var r = RCS.filter(function(x){return 'RC:' + x.k === key;})[0];
-    navList('Balancing Authorities, largest first', r.bas.map(function(b){ return {k:'BA:' + b, t:baShort(b), n:membersOf('BA:' + b).length, c:BAS[b].k || 0, sub:b + (BAS[b].k ? ' · ' + BAS[b].k.toLocaleString() + ' customers' : '')}; }).sort(function(a,b){return b.c-a.c;}));
+    navList('Balancing Authorities, largest first', rcAll.bas.map(function(b){ return {k:baView(b).key, t:baShort(b), n:(baUtils[b] || []).length, c:BAS[b].k || 0,
+      sub:b + (BA_RTO[b] ? ' · ' + (BAS[b].rto2026 ? 'joined ' + OP_SHORT[BA_RTO[b]] + ' 2026' : OP_SHORT[BA_RTO[b]] + ' market') : '') + (BAS[b].k ? ' · ' + BAS[b].k.toLocaleString() + ' customers' : '')}; }).sort(function(a,b){return b.c-a.c;}));
   }
   pin.appendChild(el('<h3>Utilities</h3>'));
   var color = nrFamily ? NR_HL : OPC[key];
@@ -633,10 +834,17 @@ function renderU(u, via){
     if (p.indexOf('BA:') === 0) {
       var b = p.slice(3), rc = (BAS[b] || {}).rc;
       row.appendChild(chip('Balancing Authority: ' + baShort(b), OPC.NR, p));
-      if (rc && rc !== 'NONE' && rc !== 'UNK') { row.appendChild(el('<span class="cnt">overseen by</span>')); row.appendChild(chip('Reliability Coordinator: ' + (RC_SHORT[rc] || rc), NR_HL, 'RC:' + rc)); }
+      if (rc && rc !== 'NONE' && rc !== 'UNK') { row.appendChild(el('<span class="cnt">overseen by</span>')); row.appendChild(chip('Reliability Coordinator: ' + rcLabel(rc), NR_HL, rcView(rc).key)); }
     } else if (p === 'NR:none') {
       row.appendChild(chip('Not in an RTO · wholesale-only', OPC.NR, p));
-    } else row.appendChild(chip(opName[p], OPC[p], p));
+    } else {
+      row.appendChild(chip(opName[p], OPC[p], p));
+      // RTO areas whose reliability is coordinated by someone else (CAISO by RC West, SPP's 2026 western area by SPP West)
+      Array.from(new Set(basOf(u).filter(function(b){ return BA_RTO[b] === p; }).map(rcOf))).forEach(function(rc){
+        if (rc === 'NONE' || rc === 'UNK' || (RC_BY[rc] || {}).rto === p) return;
+        row.appendChild(el('<span class="cnt">overseen by</span>')); row.appendChild(chip('Reliability Coordinator: ' + rcLabel(rc), NR_HL, 'RC:' + rc));
+      });
+    }
     chain.appendChild(row);
   });
   pin.appendChild(chain);

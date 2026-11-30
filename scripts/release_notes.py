@@ -15,7 +15,8 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://clontz-orso.github.io/US-Utility-Overview/'
 REPO = 'https://github.com/Clontz-orso/US-Utility-Overview'
-FILES = ['utilities.csv', 'utility_counties.csv', 'balancing_authorities.csv', 'grid-data.json']
+FILES = ['utilities.csv', 'utility_counties.csv', 'balancing_authorities.csv', 'reliability_coordinators.csv',
+         'grid-data.json']
 
 
 def size(n):
@@ -45,8 +46,9 @@ def notes(tag):
         '### What is in it',
         '',
         f'- {m["n_utils"]:,} utilities serving {len(d["fips"]):,} counties',
-        f'- {len(d["bas"]):,} balancing authorities, {len(rtos)} RTOs and '
-        f'{sum(1 for r in d["rcs"] if r["k"] != "NONE")} other Reliability Coordinators over the areas outside RTOs',
+        f'- {len(rtos)} RTOs, {len(d["bas"]):,} balancing authorities and '
+        f'{sum(1 for r in d["rcs"] if r["k"] != "NONE")} Reliability Coordinators '
+        f'({sum(1 for r in d["rcs"] if r.get("rto"))} of them RTOs; Alaska and Hawaii have none)',
         f'- {m["n_est"]:,} utilities report no balancing authority and are placed by their '
         f'neighbors (marked estimated); {m["n_est_partial"]:,} more are estimated in some states',
         f'- {m["n_ncr"]:,} utilities matched to a NERC Compliance Registry entry by name',

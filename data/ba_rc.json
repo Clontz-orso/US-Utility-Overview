@@ -8,10 +8,10 @@
   "RCW": "RC West (California ISO)",
   "SPPW": "Southwest Power Pool (Western RC)",
   "SPP": "Southwest Power Pool",
-  "MISO": "MISO",
-  "PJM": "PJM",
-  "NYISO": "NYISO",
-  "ISONE": "ISO New England",
+  "MISO": "Midcontinent ISO (MISO)",
+  "PJM": "PJM Interconnection",
+  "NYISO": "New York ISO (NYISO)",
+  "ISONE": "ISO New England (ISO-NE)",
   "ERCOT": "ERCOT"
  },
  "ba_rc": {
@@ -77,7 +77,11 @@
   "BNBA": "SPPW",
   "SWPP": "SPP",
   "SPA": "SPP",
-  "ERCO": "ERCOT"
+  "ERCO": "ERCOT",
+  "MISO": "MISO",
+  "PJM": "PJM",
+  "NYIS": "NYISO",
+  "ISNE": "ISONE"
  },
  "ba_notes": {
   "WACM": "Merged into SPP's new West Balancing Authority Area when SPP's RTO expanded into the Western Interconnection on April 1, 2026.",

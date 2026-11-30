@@ -3,7 +3,8 @@
 Usage (from the repo root, after `npm ci`):
     python scripts/build_downloads.py [dist/downloads]
 
-Writes utilities.csv, utility_counties.csv, balancing_authorities.csv, grid-data.json and README.md.
+Writes utilities.csv, utility_counties.csv, balancing_authorities.csv, reliability_coordinators.csv,
+grid-data.json and README.md.
 Standard library only. Column definitions are in docs/DATA.md ("Downloads").
 """
 import csv
@@ -62,7 +63,7 @@ rows = []
 for u in D['u']:
     fips = [FIPS[c] for c in u['c']]
     bas = sorted({b for v in u.get('s', {}).values() for b in v})
-    rcs = sorted({BAS[b]['rc'] for b in bas if b not in BA_RTO and BAS[b]['rc'] not in ('NONE', 'UNK')})
+    rcs = sorted({BAS[b]['rc'] for b in bas if BAS[b]['rc'] not in ('NONE', 'UNK')})
     x = u.get('x', {})
     rows.append([
         u['i'], u['n'], u['o'],
@@ -93,18 +94,45 @@ for u in D['u']:
 counts['utility_counties.csv'] = write_csv('utility_counties.csv', [
     'eia_utility_id', 'utility_name', 'state', 'county_fips', 'county_name'], rows)
 
-n_utils = {}
+ba_utils, ba_fips = {}, {}  # BA -> utility IDs with load in it; counties where they serve in it
 for u in D['u']:
-    for b in {b for v in u.get('s', {}).values() for b in v}:
-        n_utils[b] = n_utils.get(b, 0) + 1
+    s = u.get('s', {})
+    for b in {b for v in s.values() for b in v}:
+        ba_utils.setdefault(b, set()).add(u['i'])
+    for c in u['c']:
+        for b in s.get(STATE.get(FIPS[c][:2], ''), []):
+            ba_fips.setdefault(b, set()).add(FIPS[c])
+
+
+def ba_url(b):
+    return f'{SITE}#op-{BA_RTO[b]}' if b in BA_RTO else f'{SITE}#op-BA-{b}'
+
+
+def rc_url(r):
+    if r.get('rto') and all(BA_RTO.get(b) == r['rto'] for b in r['bas']):
+        return f'{SITE}#op-{r["rto"]}'  # an RTO that is only its own RC: its RTO page
+    return f'{SITE}#op-RC-{r["k"]}'
+
+
 rows = [[b, m['n'], m['s'], RTO_NAME.get(BA_RTO.get(b), ''),
-         '' if b in BA_RTO or m['rc'] in ('NONE', 'UNK') else m['rc'],
-         '' if b in BA_RTO or m['rc'] in ('NONE', 'UNK') else RC_NAME.get(m['rc'], ''),
-         REGION[m['reg']], m['k'], n_utils.get(b, 0), m.get('note', ''), f'{SITE}#op-BA-{b}' if b not in BA_RTO else '']
+         '' if m['rc'] in ('NONE', 'UNK') else m['rc'],
+         '' if m['rc'] in ('NONE', 'UNK') else RC_NAME.get(m['rc'], ''),
+         REGION[m['reg']], m['k'], len(ba_utils.get(b, ())), len(ba_fips.get(b, ())), m.get('note', ''), ba_url(b)]
         for b, m in sorted(BAS.items())]
 counts['balancing_authorities.csv'] = write_csv('balancing_authorities.csv', [
     'ba_code', 'name', 'short_name', 'rto', 'reliability_coordinator_code', 'reliability_coordinator',
-    'region', 'retail_customers', 'utility_count', 'note', 'map_url'], rows)
+    'region', 'retail_customers', 'utility_count', 'county_count', 'note', 'map_url'], rows)
+
+rows = []
+for r in sorted(D['rcs'], key=lambda r: -sum(BAS[b]['k'] for b in r['bas'])):
+    us = set().union(*(ba_utils.get(b, set()) for b in r['bas']))
+    fs = set().union(*(ba_fips.get(b, set()) for b in r['bas']))
+    rows.append([r['k'], r['n'], r.get('s', r['n']), RTO_NAME.get(r.get('rto'), ''), ';'.join(r['bas']), len(r['bas']),
+                 sum(BAS[b]['k'] for b in r['bas']), len(us), len(fs),
+                 ';'.join(sorted({STATE[f[:2]] for f in fs if f[:2] in STATE})), rc_url(r)])
+counts['reliability_coordinators.csv'] = write_csv('reliability_coordinators.csv', [
+    'rc_code', 'name', 'short_name', 'rto', 'balancing_authorities', 'ba_count', 'retail_customers',
+    'utility_count', 'county_count', 'states', 'map_url'], rows)
 
 shutil.copyfile(ROOT / 'data' / 'grid-data.json', OUT / 'grid-data.json')
 
@@ -118,6 +146,7 @@ Map: {SITE}
 | utilities.csv | {counts['utilities.csv']:,} | utility |
 | utility_counties.csv | {counts['utility_counties.csv']:,} | utility and county it reports serving |
 | balancing_authorities.csv | {counts['balancing_authorities.csv']:,} | balancing authority |
+| reliability_coordinators.csv | {counts['reliability_coordinators.csv']:,} | reliability coordinator |
 | grid-data.json | | the dataset behind the map (format in docs/DATA.md) |
 
 Lists inside a cell are separated by `;`. Column definitions, methods and known limitations:

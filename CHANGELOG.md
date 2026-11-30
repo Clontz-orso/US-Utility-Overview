@@ -2,6 +2,17 @@
 
 Data releases and notable changes to the published map.
 
+## 2026-11-30: Reliability Coordinator and Balancing Authority views
+
+- "Color the map by" now switches the national map between grid operator, Reliability Coordinator
+  and Balancing Authority. Each view lists all of them (14 RCs, 59 BAs) with customers, share of the
+  U.S., utilities, counties and states; hover a row to see its area, click to open it.
+- RTO areas now have a Reliability Coordinator: each RTO is its own, except CAISO (RC West). MISO,
+  PJM, NYISO and ISO-NE were previously unmapped. RC pages include the RTO areas they oversee, and
+  utility pages show "overseen by RC West" for CAISO utilities.
+- New download: `reliability_coordinators.csv`. `balancing_authorities.csv` gains `county_count`
+  and fills the RC for RTO BAs; `utilities.csv` lists RCs for RTO areas too.
+
 ## 2026-11-30: downloads, corrections and sharing
 
 - Download the data as CSV (utilities, utility–county pairs, balancing authorities) or JSON from

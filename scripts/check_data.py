@@ -34,7 +34,6 @@ if errors:
 
 meta, ops, rcs, bas, fips, U = D['meta'], D['ops'], D['rcs'], D['bas'], D['fips'], D['u']
 rto_keys = {o['k'] for o in ops if o.get('t') == 'rto'}
-RTO_BAS = {'CISO', 'ERCO', 'MISO', 'PJM', 'NYIS', 'ISNE', 'SWPP'}  # RTOs are their own Reliability Coordinators
 
 # counties
 if fips != sorted(set(fips)):
@@ -47,12 +46,20 @@ if bad_fips:
 for code, b in bas.items():
     if not b.get('n'):
         err(f'BA {code} has no name')
-    if b.get('rc') == 'UNK' and code not in RTO_BAS:
+    if b.get('rc') == 'UNK':
         warnings.append(f'BA {code} has no Reliability Coordinator: add it to data/ba_rc.json')
+rc_keys = {r['k'] for r in rcs}
 for r in rcs:
+    if r.get('rto') and r['rto'] not in rto_keys:
+        err(f'Reliability Coordinator {r["k"]} names unknown RTO {r["rto"]}')
     for code in r['bas']:
         if code not in bas:
             err(f'Reliability Coordinator {r["k"]} lists unknown BA {code}')
+        elif bas[code].get('rc') != r['k']:
+            err(f'Reliability Coordinator {r["k"]} lists BA {code}, whose rc is {bas[code].get("rc")}')
+for code, b in bas.items():
+    if b.get('rc') not in rc_keys:
+        err(f'BA {code} has Reliability Coordinator {b.get("rc")}, which is not in rcs')
 
 # utilities
 seen = collections.Counter(u.get('i') for u in U)

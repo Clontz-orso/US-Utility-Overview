@@ -465,16 +465,19 @@ for b_, note in BARC.get('ba_notes', {}).items():
 for b_ in BARC.get('joined_spp_2026', []):
     if b_ in bas_meta:
         bas_meta[b_]['rto2026'] = 'SPP'
+# every RC with the BAs it oversees, RTO BAs included (each RTO is its own RC, except CAISO,
+# whose BA is overseen by RC West; WAPA Rocky Mountain stays under SPP's western RC)
+RC_IS_RTO = {'MISO': 'MISO', 'PJM': 'PJM', 'NYISO': 'NYISO', 'ISONE': 'ISONE', 'ERCOT': 'ERCOT', 'SPP': 'SPP'}
 rcs = {}
 for b_, m_ in bas_meta.items():
-    if b_ in BA_TO_RTO:
-        continue
     rcs.setdefault(m_['rc'], []).append(b_)
 rc_list = [{'k': k, 'n': RC_NAMES.get(k, 'Reliability Coordinator not identified'), 'bas': sorted(v)}
            for k, v in rcs.items()]
 for r_ in rc_list:
     if r_['k'] in DISPLAY['rc_short']:
         r_['s'] = DISPLAY['rc_short'][r_['k']]
+    if r_['k'] in RC_IS_RTO:
+        r_['rto'] = RC_IS_RTO[r_['k']]
 ops = [{'k': k, 'n': RTO_NAMES[k], 't': 'rto',
         'kc': sum(m_['k'] for b_, m_ in bas_meta.items() if BA_TO_RTO.get(b_) == k)} for k in RTOS]
 ops.append({'k': 'NR', 'n': 'Not in an RTO', 't': 'group'})

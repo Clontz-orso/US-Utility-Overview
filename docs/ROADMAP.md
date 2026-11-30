@@ -67,6 +67,13 @@ script. Move them only if they start needing regular edits.
       update them yearly by hand)
 - [ ] Short "what changed" note per data release in `CHANGELOG.md`
 
+## Done since launch
+
+- [x] "Color the map by" Reliability Coordinator or Balancing Authority, with a sortable, filterable
+      list of all 14 RCs and 59 BAs (customers, share, utilities, counties, states); RTO pages
+      name their RC; `reliability_coordinators.csv` download
+- [x] Release notes written from the dataset (`scripts/release_notes.py`)
+
 ## Ideas parked for later
 
 Only worth doing if people ask for them and they keep the site static:

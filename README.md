@@ -14,6 +14,7 @@ and has no tracking. You can save the page and use it offline.
 | Level | What you see |
 |---|---|
 | Grid operator | ISO/RTOs (CAISO, ERCOT, ISO-NE, MISO, NYISO, PJM, SPP) and, outside them, each Balancing Authority with its Reliability Coordinator |
+| Reliability Coordinator, Balancing Authority | The whole country colored by RC (14) or BA (59), each with a sortable list: customers, share, utilities, counties, states |
 | Utility | Ownership type, retail customers, states and counties served, balancing authority per state, NERC region, G/T/D activities, NERC-registered functions where a name match was found |
 | County | Every utility reporting service there, and which operator each one's load sits in |
 
@@ -39,7 +40,8 @@ How each field is derived, and where it is estimated, is in [docs/DATA.md](docs/
 |---|---|
 | [utilities.csv](https://clontz-orso.github.io/US-Utility-Overview/downloads/utilities.csv) | utility: ownership, grid operator, balancing authority by state, Reliability Coordinator, customers, NERC registration |
 | [utility_counties.csv](https://clontz-orso.github.io/US-Utility-Overview/downloads/utility_counties.csv) | utility and county it reports serving (FIPS and name) |
-| [balancing_authorities.csv](https://clontz-orso.github.io/US-Utility-Overview/downloads/balancing_authorities.csv) | balancing authority: RTO or Reliability Coordinator, region, customers |
+| [balancing_authorities.csv](https://clontz-orso.github.io/US-Utility-Overview/downloads/balancing_authorities.csv) | balancing authority: RTO, Reliability Coordinator, region, customers, utilities, counties |
+| [reliability_coordinators.csv](https://clontz-orso.github.io/US-Utility-Overview/downloads/reliability_coordinators.csv) | Reliability Coordinator: its balancing authorities, customers, utilities, counties, states |
 | [grid-data.json](https://clontz-orso.github.io/US-Utility-Overview/downloads/grid-data.json) | the full dataset behind the map |
 
 Columns are defined in [docs/DATA.md](docs/DATA.md#downloads). Each data release is also published
