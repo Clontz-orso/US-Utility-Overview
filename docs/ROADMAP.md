@@ -41,7 +41,7 @@ script. Move them only if they start needing regular edits.
 
 ## Phase 2: Public launch polish
 
-- [ ] Turn on GitHub Pages (Settings → Pages → Source: GitHub Actions)
+- [x] Turn on GitHub Pages (Settings → Pages → Source: GitHub Actions); live since 2026-11-30
 - [ ] Open Graph / social preview image and description
 - [ ] "Report a correction" link on each utility page that opens the issue form with the
       utility's name, EIA ID and page link filled in (the page already has `#` deep links)
