@@ -9,7 +9,7 @@ abstract: >-
   NERC Compliance Registry.
 authors:
   - alias: Clontz-orso
-version: "data-2025"
+version: "data-2025.1"
 date-released: 2026-11-30
 license: MIT
 url: "https://clontz-orso.github.io/US-Utility-Overview/"
