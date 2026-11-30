@@ -2,6 +2,12 @@
 
 Data releases and notable changes to the published map.
 
+## 2026-11-30: reproducible data pipeline
+
+- `scripts/build_data.py` now rebuilds the published dataset exactly from the EIA-861 2025 ZIP and
+  the NERC registry. No change to what the page shows.
+- Display text (BA short names, map labels, RC short names) moved to `data/display.json`.
+
 ## 2026-11-29: first public version
 
 - Data: EIA-861 2025 (3,083 utilities, 59 balancing authorities, 3,139 counties); NERC Compliance

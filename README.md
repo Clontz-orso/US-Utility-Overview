@@ -54,8 +54,14 @@ Every push to `main` rebuilds and publishes the site through GitHub Actions
 ([`.github/workflows/site.yml`](.github/workflows/site.yml)). Pull requests run the same checks
 without publishing.
 
-Refreshing the data from new EIA or NERC releases is a separate, occasional step:
-see [docs/MAINTAINING.md](docs/MAINTAINING.md).
+Refreshing the data from a new EIA or NERC release is a separate, occasional step that needs
+`pip install -r requirements.txt`:
+
+```sh
+python scripts/build_data.py --eia path/to/f861YYYY.zip --ncr path/to/nerc_registry.xlsx
+```
+
+See [docs/MAINTAINING.md](docs/MAINTAINING.md) for the full checklist.
 
 ## Repository layout
 
@@ -63,9 +69,12 @@ see [docs/MAINTAINING.md](docs/MAINTAINING.md).
 site/template.html      The page: HTML, CSS and JS, with placeholders for libraries and data
 data/grid-data.json     The published dataset (one record per line so changes are reviewable)
 data/ba_rc.json         Hand-maintained: BA -> Reliability Coordinator, BA notes, 2026 RTO changes
+data/display.json       Hand-maintained: short BA and RC names, map labels
+data/sources.json       Checksums of the raw files the dataset was built from
+scripts/build_data.py   EIA-861 ZIP + NERC registry + data/*.json -> data/grid-data.json
 scripts/build_html.py   template + libraries + data -> dist/index.html
 scripts/check_data.py   Consistency checks run in CI
-scripts/build_data.py   Raw EIA-861 + NERC files -> dataset (see the known gap in docs/ROADMAP.md)
+scripts/jsonfmt.py      The one-record-per-line JSON layout
 docs/                   Data notes, maintenance runbook, roadmap
 ```
 

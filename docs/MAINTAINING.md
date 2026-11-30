@@ -15,28 +15,34 @@ nothing needs doing; the site is static and has no server, database or accounts 
 
 ## Full data refresh
 
-> Blocked until `scripts/build_data.py` is brought back in sync with the published dataset.
-> See "Phase 1" in [ROADMAP.md](ROADMAP.md).
-
-1. Download the new EIA-861 ZIP from https://www.eia.gov/electricity/data/eia861/ and the current
-   NERC Compliance Registry matrix (Excel) from NERC's registration pages.
-2. Put them in `raw/` (git-ignored): `util.xlsx` (Utility_Data), `terr.xlsx` (Service_Territory),
-   `sales.xlsx` (Sales_Ult_Cust), `ba.xlsx` (Balancing_Authority), `ncr.xlsx` (NERC matrix), plus
-   the Short Form and Frame files once the script reads them.
-3. Set up Python once: `python -m venv .venv`, activate it, `pip install -r requirements.txt`.
-4. `npm ci`, then
-   `python scripts/build_data.py raw/util.xlsx raw/terr.xlsx raw/ncr.xlsx raw/sales.xlsx raw/ba.xlsx out/data.json`
+1. Download the new EIA-861 ZIP (`f861YYYY.zip`) from https://www.eia.gov/electricity/data/eia861/
+   and the current NERC Compliance Registry matrix (Excel) from NERC's registration pages. Put
+   them in `raw/` (git-ignored). Don't unzip or rename anything.
+2. Set up once: `npm ci`, `python -m venv .venv`, activate it, `pip install -r requirements.txt`.
+3. **Before changing any code**, if you still have the previous release's files, confirm the
+   pipeline reproduces what is published (their checksums are in `data/sources.json`):
+   `python scripts/build_data.py --eia raw/f861<last year>.zip --ncr raw/<old ncr>.xlsx --check`
+4. Build the new year: `python scripts/build_data.py --eia raw/f861YYYY.zip --ncr raw/<ncr>.xlsx`.
+   This rewrites `data/grid-data.json` and `data/sources.json`.
 5. Read what it prints and act on it:
    - **unmatched county names**: add a rule to `match_county`;
-   - **BAs without a Reliability Coordinator**: add them to `data/ba_rc.json`;
-   - **estimated counts** that jumped compared with the last release: look at a few by hand.
-6. Write the result to `data/grid-data.json` in the one-record-per-line format, then
-   `python scripts/check_data.py` and `python scripts/build_html.py`.
-7. Remove any `joined_*` overrides in `data/ba_rc.json` that EIA's new year now reflects.
+   - **BAs without a name or Reliability Coordinator**: add them to `data/ba_rc.json`;
+   - **new BAs**: consider a short name and map label in `data/display.json`;
+   - **estimated counts** that jumped compared with the last release: look at a few by hand;
+   - if EIA renamed a file, the script stops and names the file it could not find.
+6. `python scripts/check_data.py`, `python scripts/build_html.py`, and read `git diff --stat data/`.
+7. Remove any `joined_*` overrides in `data/ba_rc.json` that EIA's new year now reflects, and
+   rebuild.
 8. Spot-check the page: a large IOU, a small municipal, an Alaska system, a 2026 SPP joiner, and a
    county on an RTO border.
 9. Open a pull request titled `Data: EIA-861 <year>`, add a `CHANGELOG.md` entry with headline
    counts, merge, and confirm the deploy.
+
+## Changing the build code
+
+Any change to `scripts/build_data.py` that is not meant to change the data must pass `--check`
+against the current inputs (step 3 above). If it is meant to change the data, say in the pull
+request what moved and why, with a few examples.
 
 ## Handling a data correction
 

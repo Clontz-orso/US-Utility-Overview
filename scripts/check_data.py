@@ -11,9 +11,15 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts'))
+from jsonfmt import format_records  # noqa: E402
+
 path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'data' / 'grid-data.json'
-D = json.loads(path.read_text(encoding='utf-8'))
+raw = path.read_text(encoding='utf-8')
+D = json.loads(raw)
 errors, warnings = [], []
+if raw != format_records(D):
+    errors.append(f'{path.name} is not in the one-record-per-line layout: rewrite it with scripts/jsonfmt.py')
 
 
 def err(msg):

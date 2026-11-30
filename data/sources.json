@@ -1,0 +1,17 @@
+{
+ "_about": "Inputs of the last full data build (scripts/build_data.py). Raw files are not committed; these checksums let anyone confirm they have the same ones.",
+ "eia861_year": 2025,
+ "eia861_url": "https://www.eia.gov/electricity/data/eia861/zip/f8612025.zip",
+ "ncr_asof": "November 3, 2026",
+ "built": "2026-11-29",
+ "sha256": {
+  "Balancing_Authority_2025.xlsx": "e369edf88580e3ca7da3632c531ec595ba97e955c38f2577cada5f642b267eef",
+  "Frame_2025.xlsx": "ddcf64d88dcca8e1a8067dee750877725cd1c2e09e85105c356a22fc118b42d3",
+  "Sales_Ult_Cust_2025.xlsx": "5fe5008899ce4eca1a27f25033edf3b783aca172eecfd15311bea47b9c82b125",
+  "Service_Territory_2025.xlsx": "0ccb4a61df01846967f765116bafe837101bddd4466d47e737eea197aa05c6d3",
+  "Short_Form_2025.xlsx": "93dffb5b8f931ca9bdb114b016aa262547988dc8e05f0ae856611277fb899c65",
+  "Utility_Data_2025.xlsx": "44e179cfb92431effc9a6e06d4a6b4a30721307c3b3761a18345b761e42b3cac",
+  "eia861 ZIP": "f59f6c732bf685fe0a1591b32227f5ce572dc0dfd26bb5caaeed128ac4e3a396",
+  "ncr (NERC Compliance Registry)": "9b1bcac11bcd18afaf6ac180e7e743446654ea03fe5d58ba00ddfd242653ea4b"
+ }
+}

@@ -188,14 +188,11 @@ U.forEach(function(u, i){
 var opOrder = ['MISO','SPP','PJM','ERCOT','CAISO','NYISO','ISONE','NR'];
 var opName = {}; D.ops.forEach(function(o){opName[o.k] = o.n;});
 var BAS = D.bas, RCS = D.rcs, rcName = {}; RCS.forEach(function(r){rcName[r.k] = r.n;});
-var RC_SHORT = {TVA:'TVA', VACS:'VACAR South', SOCO:'Southern Company', FRCC:'FRCC', RCW:'RC West (CAISO)', SPPW:'SPP West', SPP:'SPP', NBPC:'New Brunswick Power'};
+var RC_SHORT = {}; RCS.forEach(function(r){ if (r.s) RC_SHORT[r.k] = r.s; });
 var BA_RTO = {CISO:'CAISO', ERCO:'ERCOT', MISO:'MISO', PJM:'PJM', NYIS:'NYISO', ISNE:'ISONE', SWPP:'SPP'};
 Object.keys(BAS).forEach(function(b){ if (BAS[b].rto2026) BA_RTO[b] = BAS[b].rto2026; });
 function baShort(b){ return (BAS[b] || {}).s || (BAS[b] || {}).n || b; }
-var MAPLAB = {SOCO:'Southern Co.', FPL:'FPL', TVA:'TVA', DUK:'Duke Carolinas', CPLE:'Duke Progress', FPC:'Duke Florida', AECI:'Assoc. Electric',
-  LGEE:'LG&E/KU', PSCO:'Xcel Colorado', BPAT:'BPA', PACE:'PacifiCorp East', NEVP:'NV Energy', AZPS:'APS', SRP:'SRP', PACW:'PacifiCorp West',
-  PNM:'PNM', IPCO:'Idaho Power', NWMT:'NorthWestern', SC:'Santee Cooper', SCEG:'Dominion SC', LDWP:'LADWP', HECO:'Hawaiian Electric', SEC:'Seminole',
-  TEC:'Tampa Electric', PSEI:'Puget Sound', PGE:'PGE', AVA:'Avista', TEPC:'TEP', EPE:'El Paso Electric', WALC:'WAPA DSW', BANC:'BANC', CEA:'Chugach'};
+var MAPLAB = {}; Object.keys(BAS).forEach(function(b){ if (BAS[b].m) MAPLAB[b] = BAS[b].m; });
 function fmtK(n){ if (!n) return ''; return n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e3 ? Math.round(n/1e3) + 'K' : String(n); }
 function fillOf(k){ return OPC[k] || OPC.NR; }
 function areaKeysOf(u, f){ // grid areas (RTO key or 'BA:code') this utility has in county f
@@ -416,7 +413,7 @@ function ownBar(list){
 function utilButton(u, via){
   var b = document.createElement('button'); b.type = 'button';
   var bas = u.p.filter(function(p){return p.indexOf('BA:') === 0;}).map(function(p){return p.slice(3);});
-  var meta = (u.k ? u.k.toLocaleString() + ' customers · ' : '') + esc(u.o) + (u.oe && u.o !== 'Not reported' ? ' (est.)' : '') + ' · ' + esc(u.st.join(', ') || 'no retail territory');
+  var meta = (u.k ? u.k.toLocaleString() + ' customers · ' : '') + esc(u.o) + ' · ' + esc(u.st.join(', ') || 'no retail territory');
   b.innerHTML = '<span class="un">' + esc(u.n) + (u.e === 1 ? '<span class="badge" title="Balancing authority estimated from neighboring utilities">est.</span>' : '') + '</span><span class="um">' + meta + '</span>';
   b.onclick = function(){ go({type:'u', id:u.i, via: via}); };
   return b;
@@ -620,7 +617,7 @@ function renderU(u, via){
   if (u.f) pin.appendChild(el('<p class="note">Also reports participating in the <b>' + esc(u.f.map(function(k){return OP_SHORT[k];}).join(', ')) + '</b> market to EIA. Utilities can buy or sell in an RTO market without their load sitting inside it; the map places them by balancing authority.</p>'));
   var roles = u.r ? u.r.split('').map(function(c){return {G:'Generation',T:'Transmission',D:'Distribution'}[c];}).join(', ') : (u.sf ? 'Not reported (EIA short-form filer)' : 'None reported');
   var nC = u.c.length;
-  pin.appendChild(el('<dl class="facts"><dt>Ownership</dt><dd>' + esc(u.o) + (u.oe && u.o !== 'Not reported' ? ' <span class="badge">inferred from name</span>' : '') + '</dd>' +
+  pin.appendChild(el('<dl class="facts"><dt>Ownership</dt><dd>' + esc(u.o) + '</dd>' +
     (u.k ? '<dt>Customers</dt><dd>' + u.k.toLocaleString() + '</dd>' : '') +
     (u.g ? '<dt>NERC region</dt><dd>' + esc(u.g) + '</dd>' : '') +
     '<dt>Activities</dt><dd>' + esc(roles) + '</dd>' +

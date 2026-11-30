@@ -9,8 +9,9 @@ How the map's dataset is put together, what is reported versus estimated, and th
 |---|---|---|
 | [EIA-861](https://www.eia.gov/electricity/data/eia861/) Utility Data | Ownership, NERC region, G/T/D activities, reported RTO participation | Yearly |
 | EIA-861 Service Territory | Counties each utility serves | Yearly |
-| EIA-861 Sales to Ultimate Customers and Short Form | Balancing authority by utility and state; retail customer counts | Yearly |
-| EIA-861 Frame | Ownership type for short-form filers | Yearly |
+| EIA-861 Sales to Ultimate Customers | Balancing authority and retail customers by utility and state (long-form filers) | Yearly |
+| EIA-861 Short Form | Ownership, balancing authority and retail customers for short-form filers | Yearly |
+| EIA-861 Frame | Ownership fallback when neither form gives one (not needed for 2025) | Yearly |
 | EIA-861 Balancing Authority | BA names | Yearly |
 | NERC Compliance Registry matrix | Registered reliability functions (BA, TOP, TO, DP, ...) | NERC updates it often; refresh when convenient |
 | NERC BA to Reliability Coordinator mapping | Which RC oversees each non-RTO BA | When NERC publishes a new mapping |
@@ -50,15 +51,18 @@ Formatted one record per line so a data refresh produces a readable diff. The bu
 
 ### `ops[]`: top-level operators
 `k` key (`CAISO`, `ERCOT`, ...; `NR` = not in an RTO), `n` name, `t` `rto` or `group`,
-`kc` retail customers in that RTO.
+`kc` retail customers in that RTO (the sum of its balancing authorities' `k`, including 2026 joiners).
 
 ### `rcs[]`: Reliability Coordinators
-`k` key, `n` name, `bas` list of BA codes it oversees (non-RTO BAs only).
+`k` key, `n` name, `bas` list of BA codes it oversees (non-RTO BAs only), `s` short name
+(from `data/display.json`).
 
 ### `bas{code}`: balancing authorities
-`n` registered name, `s` short display name, `rc` RC key (`NONE` for Alaska/Hawaii, `UNK` if not
-mapped), `reg` `E` / `W` / `AKHI` (which list it appears in), `k` retail customers,
-optional `note`, optional `rto2026` (RTO it joined in 2026).
+`n` registered name (EIA), `s` short display name (`data/display.json`, else `n`), `rc` RC key
+(`NONE` for Alaska/Hawaii, `UNK` if not mapped), `reg` home-page list: `AKHI` when `rc` is `NONE`,
+`W` under RC West or SPP West, otherwise `E`; `k` retail customers reported in that BA (all
+Bundled and Delivery rows in Sales to Ultimate Customers plus Short Form rows); optional `m` map
+label, `note`, `rto2026` (RTO it joined in 2026).
 
 ### `fips[]`
 Sorted county FIPS codes. Utilities refer to counties by index into this list.
@@ -73,7 +77,7 @@ Sorted county FIPS codes. Utilities refer to counties by index into this list.
 | `c` | County indexes into `fips` |
 | `s` | `{state: [BA codes]}` |
 | `k` | Retail customers |
-| `sf` | 1 = EIA short-form filer |
+| `sf` | 1 = EIA short-form filer (ownership, BA and customers come from the Short Form) |
 | `g` | NERC region (long-form filers) |
 | `r` | Activities: `G` generation, `T` transmission, `D` distribution |
 | `f` | RTO markets reported, where different from the BA-based placement |
@@ -81,7 +85,9 @@ Sorted county FIPS codes. Utilities refer to counties by index into this list.
 | `j` | Joined SPP in 2026: 2 named participant, 1 via the WACM balancing area |
 | `x` | NERC registry match: `id[]`, `name`, `fn[]` functions, `re[]` Regional Entities |
 
-## Hand-maintained file: `data/ba_rc.json`
+## Hand-maintained files
+
+### `data/ba_rc.json`
 
 | Key | What to update it for |
 |---|---|
@@ -91,4 +97,18 @@ Sorted county FIPS codes. Utilities refer to counties by index into this list.
 | `joined_spp_2026`, `joined_spp_2026_utilities` | RTO membership changes newer than EIA's data year. Remove once EIA's data catches up |
 | `_source`, `_source_2026` | Citations for the above |
 
-Every change here should cite a public source in the pull request.
+### `data/display.json`
+
+| Key | What it controls |
+|---|---|
+| `ba_short` | BA name in lists and titles, where EIA's registered name is long or unclear |
+| `ba_map_label` | Label drawn on the national map. Only listed BAs get one, and only the 16 largest by customers are drawn |
+| `rc_short` | Reliability Coordinator name in lists and chips |
+
+Edit either file, then rebuild with `scripts/build_data.py` to update the dataset. Changes to
+`ba_rc.json` should cite a public source in the pull request.
+
+### `data/sources.json`
+
+Written by `scripts/build_data.py`: the EIA data year, NERC registry date, build date and SHA-256
+checksums of every raw file used. The raw files are not committed.

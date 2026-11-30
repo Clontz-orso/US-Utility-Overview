@@ -1,19 +1,64 @@
-"""Build map data from EIA-861 (Utility Data, Service Territory, Sales to Ultimate Customers, Balancing Authority),
-the NERC Compliance Registry matrix, and NERC's Balancing Authority to Reliability Coordinator mapping (ba_rc.json).
+"""Build data/grid-data.json from the EIA-861 annual ZIP, the NERC Compliance Registry matrix, and the
+hand-maintained files in data/ (ba_rc.json, display.json).
 
-Usage (from the repo root):
-    python scripts/build_data.py raw/util.xlsx raw/terr.xlsx raw/ncr.xlsx raw/sales.xlsx raw/ba.xlsx out/data.json
+Usage (from the repo root, after `npm ci` and `pip install -r requirements.txt`):
+    python scripts/build_data.py --eia raw/f8612025.zip --ncr raw/ncr.xlsx            # rebuild the dataset
+    python scripts/build_data.py --eia raw/f8612025.zip --ncr raw/ncr.xlsx --check    # regression test
 
-KNOWN GAP: this script predates the published data/grid-data.json. The live page also uses fields this
-script does not yet produce (ops[].kc, bas[].s/.reg/.k, u[].sf) and reads two more EIA-861 files
-(Short Form and Frame). Bring it back in sync before the next data refresh: see docs/ROADMAP.md.
+Rebuilding writes data/grid-data.json and records the inputs' checksums in data/sources.json.
+--check rebuilds in memory and compares with data/grid-data.json (ignoring meta.built); it exits 1 on any
+difference, so a code change that should not move the data can be verified.
+
+--eia takes EIA's ZIP as downloaded, or a folder of the extracted .xlsx files. These EIA-861 files are read:
+Utility_Data, Service_Territory, Sales_Ult_Cust, Short_Form, Frame and Balancing_Authority.
 """
-import json, re, sys, collections, datetime, pathlib, unicodedata
+import argparse, hashlib, io, json, re, sys, collections, datetime, pathlib, unicodedata, zipfile
 import pandas as pd
 
-UTIL, TERR, NCR, SALES, BAF, OUT = sys.argv[1:7]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts'))
+from jsonfmt import format_records  # noqa: E402
+
+ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+ap.add_argument('--eia', required=True, help='EIA-861 ZIP, or a folder of its .xlsx files')
+ap.add_argument('--ncr', required=True, help='NERC Compliance Registry matrix (.xlsx)')
+ap.add_argument('--out', default=str(ROOT / 'data' / 'grid-data.json'))
+ap.add_argument('--built', default=datetime.date.today().isoformat(), help='date stamped in meta.built')
+ap.add_argument('--check', action='store_true', help='compare with --out instead of writing it')
+args = ap.parse_args()
+OUT = args.out
+NCR = io.BytesIO(pathlib.Path(args.ncr).read_bytes())
 ATLAS = ROOT / 'node_modules' / 'us-atlas' / 'counties-10m.json'
+
+
+INPUTS = {}  # file name -> sha256, recorded in data/sources.json
+
+
+def sha256(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def eia_file(prefix):
+    """The one EIA-861 workbook whose name is <prefix>_<year>.xlsx, from the ZIP or folder."""
+    pat = re.compile(re.escape(prefix) + r'_\d{4}\.xlsx$', re.I)
+    src = pathlib.Path(args.eia)
+    if src.is_dir():
+        hits = [(p.name, p.read_bytes) for p in src.iterdir() if pat.match(p.name)]
+    else:
+        z = zipfile.ZipFile(src)
+        hits = [(pathlib.PurePosixPath(n).name, lambda n=n: z.read(n)) for n in z.namelist()
+                if pat.match(pathlib.PurePosixPath(n).name)]
+    if len(hits) != 1:
+        sys.exit(f'expected exactly one {prefix}_<year>.xlsx in {src}, found {len(hits)}')
+    name, read = hits[0]
+    b = read()
+    INPUTS[name] = sha256(b)
+    return io.BytesIO(b)
+
+
+UTIL, TERR, SALES, BAF = (eia_file(x) for x in ('Utility_Data', 'Service_Territory', 'Sales_Ult_Cust', 'Balancing_Authority'))
+SHORT, FRAME = eia_file('Short_Form'), eia_file('Frame')
+DISPLAY = json.load(open(ROOT / 'data' / 'display.json', encoding='utf-8'))
 
 RTOS = ['CAISO', 'ERCOT', 'PJM', 'NYISO', 'SPP', 'MISO', 'ISONE']
 RTO_NAMES = {
@@ -47,7 +92,7 @@ t.columns = ['year', 'uid', 'name', 'short', 'state', 'county']
 t = t[t.uid != '88888']
 
 # ---------- county matching ----------
-atlas = json.load(open(ATLAS))
+atlas = json.load(open(ATLAS, encoding='utf-8'))
 STATE_FIPS = {'AL': '01', 'AK': '02', 'AZ': '04', 'AR': '05', 'CA': '06', 'CO': '08', 'CT': '09', 'DE': '10',
               'DC': '11', 'FL': '12', 'GA': '13', 'HI': '15', 'ID': '16', 'IL': '17', 'IN': '18', 'IA': '19',
               'KS': '20', 'KY': '21', 'LA': '22', 'ME': '23', 'MD': '24', 'MA': '25', 'MI': '26', 'MN': '27',
@@ -196,9 +241,30 @@ def num(x):
 
 sb = collections.defaultdict(lambda: collections.defaultdict(set))  # uid -> state -> {BA}
 customers = collections.Counter()
+ba_customers = collections.Counter()  # retail customers reported in each BA (all rows, incl. withheld utilities)
 for r in sales.itertuples(index=False):
     sb[r.uid][r.state].add(r.ba)
     customers[r.uid] += num(r.c14)
+    ba_customers[r.ba] += num(r.c14)
+
+# Short-form filers (EIA-861S) report one row per state: ownership, balancing authority and customers
+sf = pd.read_excel(SHORT, dtype=str).fillna('')
+sf.columns = ['year', 'uid', 'name', 'own', 'state', 'ba', 'rev', 'mwh', 'cust', 'wh', 'nm', 'dsm', 'tbp']
+for r in sf.itertuples(index=False):
+    ba_customers[r.ba] += num(r.cust)
+sf = sf[sf.uid != '88888']
+sf_own = {}
+for r in sf.itertuples(index=False):
+    if r.ba not in ('', 'NA'):
+        sb[r.uid][r.state].add(r.ba)
+    customers[r.uid] += num(r.cust)
+    if r.own:
+        sf_own.setdefault(r.uid, r.own)
+short_form = set(sf.uid)
+
+# EIA-861 Frame: ownership for every respondent, used when neither the long nor the short form gives one
+fr = pd.read_excel(FRAME, dtype=str).fillna('')
+frame_own = dict(zip(fr.iloc[:, 1], fr.iloc[:, 5]))
 
 # county -> BA counts from utilities whose BA is reported, used to estimate the rest
 county_ba = collections.defaultdict(collections.Counter)
@@ -242,17 +308,6 @@ def op_of_ba(b_):
 
 def rc_of_ba(b_):
     return BARC['ba_rc'].get(b_) or EXTRA_RC.get(b_) or 'UNK'
-
-
-def guess_owner(name):
-    n = name.lower()
-    if re.search(r'co-?op|cooperative|\bemc\b|\brec\b|electric membership|electric assn|power assn|rural electric', n):
-        return 'Cooperative'
-    if re.search(r'^(city|town|village|borough|township) of|municipal|utilities comm|utility comm|board of public|public works|light (and|&) power|light & water|power board|public utilit|plant board|city light|electric dept|light dept|electric system|water (and|&) light', n):
-        return 'Municipal'
-    if re.search(r'\bpud\b|public utility district|power district|irrigation district|authority', n):
-        return 'Political Subdivision'
-    return ''
 
 
 # ---------- NERC registry name matching ----------
@@ -357,12 +412,10 @@ for uid in sorted(set(terr) | set(ulong.index), key=lambda x: int(x)):
         if own in EXCLUDE_NO_TERR and uid not in terr:
             continue
         roles = ''.join(c for c, col in (('G', 'gen'), ('T', 'tx'), ('D', 'dist')) if r[col] == 'Y')
-        own_est = False
         flags = sorted(o for o in member.get(uid, ()) if not o.startswith('NR:'))
-    else:
+    else:  # short-form filer
         name = names_from_terr.get(uid, '')
-        own = guess_owner(name)
-        own_est = True
+        own = sf_own.get(uid) or frame_own.get(uid, '')
         region, roles, flags = '', '', []
     if bas:
         p = sorted({op_of_ba(b_) for b_ in bas})
@@ -383,8 +436,8 @@ for uid in sorted(set(terr) | set(ulong.index), key=lambda x: int(x)):
         rec['j'] = 2 if name in BARC.get('joined_spp_2026_utilities', []) else 1
     if customers.get(uid):
         rec['k'] = int(customers[uid])
-    if own_est:
-        rec['oe'] = 1
+    if uid in short_form:
+        rec['sf'] = 1
     if uid in ba_est:
         rec['e'] = 1 if ba_est[uid] == 'all' else 2
     if region:
@@ -398,7 +451,14 @@ for uid in sorted(set(terr) | set(ulong.index), key=lambda x: int(x)):
     utils.append(rec)
 
 used_bas = sorted({b_ for x in utils for v in x.get('s', {}).values() for b_ in v})
-bas_meta = {b_: {'n': BA_NAME.get(b_, b_), 'rc': rc_of_ba(b_)} for b_ in used_bas}
+REGION_OF_RC = {'NONE': 'AKHI', 'RCW': 'W', 'SPPW': 'W'}  # which home-page list a BA appears in; default East
+bas_meta = {}
+for b_ in used_bas:
+    rc_ = rc_of_ba(b_)
+    bas_meta[b_] = {'n': BA_NAME.get(b_, b_), 's': DISPLAY['ba_short'].get(b_) or BA_NAME.get(b_, b_), 'rc': rc_,
+                    'reg': REGION_OF_RC.get(rc_, 'E'), 'k': int(ba_customers[b_])}
+    if b_ in DISPLAY['ba_map_label']:
+        bas_meta[b_]['m'] = DISPLAY['ba_map_label'][b_]
 for b_, note in BARC.get('ba_notes', {}).items():
     if b_ in bas_meta:
         bas_meta[b_]['note'] = note
@@ -412,21 +472,63 @@ for b_, m_ in bas_meta.items():
     rcs.setdefault(m_['rc'], []).append(b_)
 rc_list = [{'k': k, 'n': RC_NAMES.get(k, 'Reliability Coordinator not identified'), 'bas': sorted(v)}
            for k, v in rcs.items()]
-ops = [{'k': k, 'n': RTO_NAMES[k], 't': 'rto'} for k in RTOS]
+for r_ in rc_list:
+    if r_['k'] in DISPLAY['rc_short']:
+        r_['s'] = DISPLAY['rc_short'][r_['k']]
+ops = [{'k': k, 'n': RTO_NAMES[k], 't': 'rto',
+        'kc': sum(m_['k'] for b_, m_ in bas_meta.items() if BA_TO_RTO.get(b_) == k)} for k in RTOS]
 ops.append({'k': 'NR', 'n': 'Not in an RTO', 't': 'group'})
 
 n_est = sum(1 for x in utils if x.get('e') == 1)
-data = {'meta': {'year': year, 'ncr_asof': asof, 'built': datetime.date.today().isoformat(),
+data = {'meta': {'year': year, 'ncr_asof': asof, 'built': args.built,
                  'n_utils': len(utils), 'n_est': n_est, 'n_est_partial': sum(1 for x in utils if x.get('e') == 2),
                  'n_ncr': ncr_hits, 'n_flagdiff': sum(1 for x in utils if x.get('f')),
                  'barc_src': BARC['_source']},
         'ops': ops, 'rcs': rc_list, 'bas': bas_meta, 'fips': fips_list, 'u': utils}
-json.dump(data, open(OUT, 'w'), separators=(',', ':'))
-
 print('utilities', len(utils), 'BA estimated (all/partial)', n_est, data['meta']['n_est_partial'], 'ncr matches', ncr_hits)
-print('counties matched', len(fips_list), 'unmatched names', sum(unmatched.values()))
+print('counties matched', len(fips_list), 'unmatched county names', sorted(unmatched) or 'none')
 print('RTO flag differs from BA placement', data['meta']['n_flagdiff'])
 print('op counts', collections.Counter(o for x in utils for o in x['p'] if not o.startswith('BA:')).most_common())
 print('non-RTO BAs', collections.Counter(o for x in utils for o in x['p'] if o.startswith('BA:')).most_common())
 print('RCs', [(r['k'], r['n'], r['bas']) for r in rc_list])
-print('BAs w/o name', [b_ for b_ in used_bas if b_ not in BA_NAME])
+print('BAs without a name', [b_ for b_ in used_bas if b_ not in BA_NAME] or 'none')
+print('BAs without a Reliability Coordinator', [b_ for b_, m_ in bas_meta.items() if m_['rc'] == 'UNK' and b_ not in BA_TO_RTO] or 'none')
+print('ownership taken from the Frame file', sum(1 for x in utils if str(x['i']) not in ulong.index and str(x['i']) not in sf_own))
+
+# ---------- write, or compare (--check) ----------
+text = format_records(data)
+INPUTS['ncr (NERC Compliance Registry)'] = sha256(NCR.getvalue())
+if not pathlib.Path(args.eia).is_dir():
+    INPUTS['eia861 ZIP'] = sha256(pathlib.Path(args.eia).read_bytes())
+sources_path = ROOT / 'data' / 'sources.json'
+sources = {'_about': 'Inputs of the last full data build (scripts/build_data.py). Raw files are not committed; '
+                     'these checksums let anyone confirm they have the same ones.',
+           'eia861_year': year, 'eia861_url': f'https://www.eia.gov/electricity/data/eia861/zip/f861{year}.zip',
+           'ncr_asof': asof, 'built': args.built, 'sha256': dict(sorted(INPUTS.items()))}
+
+if args.check:
+    recorded = json.loads(sources_path.read_text(encoding='utf-8')).get('sha256', {}) if sources_path.exists() else {}
+    differ = sorted(k for k, v in INPUTS.items() if recorded.get(k) != v)
+    if differ:
+        print('note: inputs differ from data/sources.json (expected after a new download):', ', '.join(differ))
+    cur = json.loads(pathlib.Path(OUT).read_text(encoding='utf-8'))
+    new = json.loads(text)
+    cur['meta'].pop('built', None)
+    new['meta'].pop('built', None)
+    if cur == new:
+        print(f'check passed: rebuild matches {OUT}')
+        sys.exit(0)
+    print(f'check FAILED: rebuild differs from {OUT}')
+    print('  sections that differ:', ', '.join(k for k in new if new[k] != cur.get(k)))
+    old_u = {x['i']: x for x in cur.get('u', [])}
+    changed = [x for x in new['u'] if old_u.get(x['i']) != x]
+    removed = set(old_u) - {x['i'] for x in new['u']}
+    print(f'  utilities changed or added: {len(changed)}, removed: {len(removed)}')
+    for x in changed[:10]:
+        o = old_u.get(x['i'], {})
+        print(f'    {x["i"]} {x["n"]}: fields ' + ', '.join(f for f in sorted(set(x) | set(o)) if x.get(f) != o.get(f)))
+    sys.exit(1)
+
+pathlib.Path(OUT).write_text(text, encoding='utf-8', newline='\n')
+sources_path.write_text(json.dumps(sources, indent=1) + '\n', encoding='utf-8', newline='\n')
+print(f'wrote {OUT} and {sources_path.relative_to(ROOT)}')
