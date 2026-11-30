@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+# Raw EIA-861 and NERC downloads stay local; see docs/DATA.md for where to get them.
+raw/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

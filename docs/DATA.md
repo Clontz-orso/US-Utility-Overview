@@ -1,0 +1,94 @@
+# Data notes
+
+How the map's dataset is put together, what is reported versus estimated, and the format of
+`data/grid-data.json`.
+
+## Sources
+
+| Source | Used for | Refresh cadence |
+|---|---|---|
+| [EIA-861](https://www.eia.gov/electricity/data/eia861/) Utility Data | Ownership, NERC region, G/T/D activities, reported RTO participation | Yearly |
+| EIA-861 Service Territory | Counties each utility serves | Yearly |
+| EIA-861 Sales to Ultimate Customers and Short Form | Balancing authority by utility and state; retail customer counts | Yearly |
+| EIA-861 Frame | Ownership type for short-form filers | Yearly |
+| EIA-861 Balancing Authority | BA names | Yearly |
+| NERC Compliance Registry matrix | Registered reliability functions (BA, TOP, TO, DP, ...) | NERC updates it often; refresh when convenient |
+| NERC BA to Reliability Coordinator mapping | Which RC oversees each non-RTO BA | When NERC publishes a new mapping |
+| [us-atlas](https://github.com/topojson/us-atlas) `counties-10m` | County shapes (Census cartographic boundaries) | Rarely |
+
+EIA publishes each year's final EIA-861 data the following year, so the map always lags reality.
+Known changes since the EIA data year (currently SPP's April 1, 2026 western RTO expansion) are
+applied by hand from `data/ba_rc.json` and marked "joined 2026" on the page.
+
+## How utilities are placed
+
+1. **By balancing authority, per state.** A utility goes where EIA says its load is balanced. A
+   utility in an RTO's balancing area is shown in that RTO; otherwise it is shown under its BA, and
+   the BA under its Reliability Coordinator.
+2. **Estimated BAs.** When a utility reports no BA for a state, it takes the BA most neighboring
+   utilities in its counties report (`e: 1` all states estimated, `e: 2` some states). Isolated
+   Alaska and Hawaii systems with no BA are grouped as `AKX` / `HIX`.
+3. **RTO participation can differ from placement.** Some utilities report trading in an RTO
+   market whose balancing area their load is not in. That is kept as `f` and noted on their page.
+4. **County shading.** A county takes the grid area serving most of its customers, assuming each
+   utility's customers are spread evenly across its counties. It is approximate by design.
+5. **NERC registrations are matched by normalized name**, only when the match is unique and the
+   region is consistent. No match does not mean unregistered.
+
+## `data/grid-data.json` format
+
+Formatted one record per line so a data refresh produces a readable diff. The build minifies it.
+
+### `meta`
+| Key | Meaning |
+|---|---|
+| `year` | EIA-861 data year |
+| `ncr_asof` | Date on the NERC Compliance Registry file |
+| `built` | Date the dataset was generated |
+| `n_utils`, `n_est`, `n_est_partial`, `n_ncr`, `n_flagdiff` | Counts shown in "About the data" |
+| `barc_src` | Citation for the BA to RC mapping |
+
+### `ops[]`: top-level operators
+`k` key (`CAISO`, `ERCOT`, ...; `NR` = not in an RTO), `n` name, `t` `rto` or `group`,
+`kc` retail customers in that RTO.
+
+### `rcs[]`: Reliability Coordinators
+`k` key, `n` name, `bas` list of BA codes it oversees (non-RTO BAs only).
+
+### `bas{code}`: balancing authorities
+`n` registered name, `s` short display name, `rc` RC key (`NONE` for Alaska/Hawaii, `UNK` if not
+mapped), `reg` `E` / `W` / `AKHI` (which list it appears in), `k` retail customers,
+optional `note`, optional `rto2026` (RTO it joined in 2026).
+
+### `fips[]`
+Sorted county FIPS codes. Utilities refer to counties by index into this list.
+
+### `u[]`: utilities
+| Key | Meaning |
+|---|---|
+| `i` | EIA utility ID |
+| `n` | Name as reported to EIA |
+| `o` | Ownership type |
+| `p` | Placements: RTO key, `BA:<code>`, or `NR:none` (wholesale-only, no retail territory) |
+| `c` | County indexes into `fips` |
+| `s` | `{state: [BA codes]}` |
+| `k` | Retail customers |
+| `sf` | 1 = EIA short-form filer |
+| `g` | NERC region (long-form filers) |
+| `r` | Activities: `G` generation, `T` transmission, `D` distribution |
+| `f` | RTO markets reported, where different from the BA-based placement |
+| `e` | BA estimated: 1 all states, 2 some states |
+| `j` | Joined SPP in 2026: 2 named participant, 1 via the WACM balancing area |
+| `x` | NERC registry match: `id[]`, `name`, `fn[]` functions, `re[]` Regional Entities |
+
+## Hand-maintained file: `data/ba_rc.json`
+
+| Key | What to update it for |
+|---|---|
+| `rc_names` | A new Reliability Coordinator |
+| `ba_rc` | NERC publishes a new BA to RC mapping, or a BA is created, merged or retired |
+| `ba_notes` | A short note shown on a BA's page (mergers, partial moves) |
+| `joined_spp_2026`, `joined_spp_2026_utilities` | RTO membership changes newer than EIA's data year. Remove once EIA's data catches up |
+| `_source`, `_source_2026` | Citations for the above |
+
+Every change here should cite a public source in the pull request.

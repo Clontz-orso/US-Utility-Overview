@@ -1,0 +1,46 @@
+name: Data correction
+description: Something on the map is wrong or out of date
+labels: [data-correction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! The map follows EIA-861 and NERC data, which lag reality by a year or more, so a
+        public source for the correct information helps a lot.
+  - type: input
+    id: entity
+    attributes:
+      label: Utility, balancing authority or county
+      description: Name, and the EIA utility ID if you have it (open the utility on the map and copy the page address).
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: What the map shows
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Link to a utility website, tariff, commission filing, RTO membership list, or NERC/EIA document.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Wrong grid operator, balancing authority or Reliability Coordinator
+        - Wrong or missing counties served
+        - Ownership, customers or other utility details
+        - NERC registration missing or wrong
+        - A change that happened recently (merger, RTO move)
+        - Something else

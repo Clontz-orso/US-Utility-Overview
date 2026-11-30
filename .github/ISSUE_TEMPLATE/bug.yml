@@ -1,0 +1,19 @@
+name: Bug or suggestion
+description: The page misbehaves, or something could work better
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      description: The page address and what you clicked help.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device

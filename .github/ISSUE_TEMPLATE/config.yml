@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How the data is built
+    url: https://github.com/Clontz-orso/US-Utility-Overview/blob/main/docs/DATA.md
+    about: Sources, estimation methods and known limitations

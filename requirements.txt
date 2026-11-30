@@ -1,0 +1,4 @@
+# Only needed to regenerate data/grid-data.json from raw EIA/NERC files (scripts/build_data.py).
+# Building and checking the site needs only the Python standard library.
+pandas>=2.0
+openpyxl>=3.1
